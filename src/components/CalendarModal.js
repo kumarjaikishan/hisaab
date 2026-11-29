@@ -44,7 +44,7 @@ export function renderCalendarModal(container, state) {
       >
         <div class="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
           <h3 id="modal-title" class="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-            ${isEdit ? 'Edit Calendar' : 'Create New Calendar'}
+            ${isEdit ? 'Edit Task' : 'Create New Task'}
           </h3>
           <button
             type="button"
@@ -60,7 +60,7 @@ export function renderCalendarModal(container, state) {
         <form id="calendar-form" data-mode="${modal.mode}" data-id="${escapeHtml(modal.calendarId || '')}" class="p-5 space-y-4">
           <div>
             <label for="cal-name" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
-              Calendar Name
+              Task Name
             </label>
             <input
               id="cal-name"
@@ -138,7 +138,7 @@ export function renderCalendarModal(container, state) {
                      data-id="${escapeHtml(target.id)}"
                      class="px-3 py-1.5 rounded-md text-xs font-medium text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40 transition-colors"
                    >
-                     Delete Calendar
+                     Delete Task
                    </button>`
                 : '<span></span>'
             }
@@ -155,7 +155,7 @@ export function renderCalendarModal(container, state) {
                 type="submit"
                 class="px-4 py-1.5 rounded-md text-xs font-medium bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 transition-colors active:scale-[0.98]"
               >
-                ${isEdit ? 'Save Changes' : 'Create Calendar'}
+                ${isEdit ? 'Save Changes' : 'Create Task'}
               </button>
             </div>
           </div>

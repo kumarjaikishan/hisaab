@@ -8,17 +8,17 @@ export function renderHeader(container, state) {
       <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-3">
         <div>
           <h2 class="text-base sm:text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-            No Calendar Selected
+            No Task Selected
           </h2>
           <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Create a calendar to start tracking daily Yes / No entries.
+            Create a task to start tracking daily Yes / No entries.
           </p>
         </div>
         <div class="flex items-center gap-2">
           <button
             type="button"
             data-action="import-data"
-            title="Import calendars from JSON"
+            title="Import tasks from JSON"
             class="px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
           >
             Import
@@ -29,7 +29,7 @@ export function renderHeader(container, state) {
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 transition-colors active:scale-[0.98]"
           >
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-            Create Calendar
+            Create Task
           </button>
         </div>
       </div>

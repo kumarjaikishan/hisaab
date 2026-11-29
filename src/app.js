@@ -1,6 +1,7 @@
 import {
   closeDayModal,
   closeModal,
+  closeProfileModal,
   createCalendar,
   deleteCalendar,
   exportAllData,
@@ -10,12 +11,14 @@ import {
   navigateMonth,
   openDayModal,
   openModal,
+  openProfileModal,
   selectDate,
   setActiveCalendar,
   setDayStatus,
   subscribe,
   toggleTheme,
   updateCalendar,
+  updateProfile,
 } from './state/store.js';
 import { getTodayParts } from './utils/date.js';
 import { escapeHtml } from './utils/html.js';
@@ -25,6 +28,7 @@ import { renderCalendarGrid } from './components/CalendarGrid.js';
 import { renderReportPanel } from './components/ReportPanel.js';
 import { renderCalendarModal } from './components/CalendarModal.js';
 import { renderDayModal } from './components/DayModal.js';
+import { renderProfileModal, resizeAvatarFile } from './components/ProfileModal.js';
 
 const sidebarRoot = document.getElementById('sidebar-root');
 const headerRoot = document.getElementById('header-root');
@@ -32,6 +36,7 @@ const calendarRoot = document.getElementById('calendar-root');
 const reportRoot = document.getElementById('report-root');
 const modalRoot = document.getElementById('modal-root');
 const dayModalRoot = document.getElementById('day-modal-root');
+const profileModalRoot = document.getElementById('profile-modal-root');
 const toastRoot = document.getElementById('toast-root');
 
 let toastTimer = null;
@@ -61,6 +66,7 @@ function render(state) {
   renderReportPanel(reportRoot, state);
   renderCalendarModal(modalRoot, state);
   renderDayModal(dayModalRoot, state);
+  renderProfileModal(profileModalRoot, state);
   if (window.lucide) {
     window.lucide.createIcons();
   }
@@ -161,6 +167,32 @@ document.addEventListener('click', (e) => {
       closeDayModal();
       break;
     }
+    case 'open-profile-modal': {
+      openProfileModal();
+      break;
+    }
+    case 'close-profile-modal': {
+      closeProfileModal();
+      break;
+    }
+    case 'profile-modal-backdrop': {
+      if (e.target === actionEl) {
+        closeProfileModal();
+      }
+      break;
+    }
+    case 'remove-profile-avatar': {
+      const hidden = document.getElementById('profile-avatar-data');
+      const preview = document.getElementById('profile-avatar-preview');
+      const removeBtn = document.getElementById('remove-avatar-btn');
+      if (hidden) hidden.value = '';
+      if (removeBtn) removeBtn.classList.add('hidden');
+      if (preview) {
+        preview.innerHTML = `<i data-lucide="user" class="w-6 h-6 text-zinc-400"></i>`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+      break;
+    }
     case 'select-day': {
       const iso = actionEl.dataset.iso;
       selectDate(iso);
@@ -201,8 +233,40 @@ document.addEventListener('click', (e) => {
   }
 });
 
-// Delegated form submission for Create / Edit Calendar
+// Handle profile avatar upload & client-side resize
+document.addEventListener('change', async (e) => {
+  if (e.target.id !== 'profile-avatar-input') return;
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  try {
+    const dataUrl = await resizeAvatarFile(file, 160);
+    const hidden = document.getElementById('profile-avatar-data');
+    const preview = document.getElementById('profile-avatar-preview');
+    const removeBtn = document.getElementById('remove-avatar-btn');
+    if (hidden) hidden.value = dataUrl;
+    if (removeBtn) removeBtn.classList.remove('hidden');
+    if (preview) {
+      preview.innerHTML = `<img src="${dataUrl}" alt="Profile" class="w-full h-full object-cover" />`;
+    }
+  } catch {
+    showToast('Could not load image');
+  }
+});
+
+// Delegated form submission for Create / Edit Calendar and Profile
 document.addEventListener('submit', (e) => {
+  if (e.target.id === 'profile-form') {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    updateProfile({
+      name: formData.get('name') || '',
+      avatarDataUrl: formData.get('avatarDataUrl') || '',
+    });
+    showToast('Profile saved locally');
+    return;
+  }
+
   if (e.target.id !== 'calendar-form') return;
   e.preventDefault();
 
@@ -231,6 +295,11 @@ document.addEventListener('submit', (e) => {
 document.addEventListener('keydown', (e) => {
   const state = getState();
 
+  if (e.key === 'Escape' && state.profileModal.open) {
+    closeProfileModal();
+    return;
+  }
+
   if (e.key === 'Escape' && state.dayModal.open) {
     closeDayModal();
     return;
@@ -243,7 +312,13 @@ document.addEventListener('keydown', (e) => {
 
   // Ignore shortcuts when typing in inputs or when modal is open
   const tag = document.activeElement?.tagName;
-  if (state.modal.open || state.dayModal.open || tag === 'INPUT' || tag === 'TEXTAREA') {
+  if (
+    state.modal.open ||
+    state.dayModal.open ||
+    state.profileModal.open ||
+    tag === 'INPUT' ||
+    tag === 'TEXTAREA'
+  ) {
     return;
   }
 

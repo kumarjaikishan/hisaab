@@ -3,6 +3,7 @@ import { getTodayParts, shiftMonth } from '../utils/date.js';
 const STORAGE_KEY = 'cadence_calendars_v1';
 const ACTIVE_CALENDAR_KEY = 'cadence_active_calendar_v1';
 const THEME_KEY = 'cadence_theme_v1';
+const PROFILE_KEY = 'hisaab_profile_v1';
 
 export const CALENDAR_COLORS = [
   { id: 'zinc', label: 'Neutral', dot: 'bg-zinc-700 dark:bg-zinc-300' },
@@ -70,6 +71,23 @@ function loadTheme() {
   }
 }
 
+function loadProfile() {
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY);
+    if (!raw) return { name: '', avatarDataUrl: '' };
+    const parsed = JSON.parse(raw);
+    return {
+      name: typeof parsed?.name === 'string' ? parsed.name.trim() : '',
+      avatarDataUrl:
+        typeof parsed?.avatarDataUrl === 'string' && parsed.avatarDataUrl.startsWith('data:image/')
+          ? parsed.avatarDataUrl
+          : '',
+    };
+  } catch {
+    return { name: '', avatarDataUrl: '' };
+  }
+}
+
 const today = getTodayParts();
 const initialCalendars = loadCalendars();
 
@@ -80,6 +98,7 @@ const state = {
   viewMonthIndex: today.monthIndex,
   selectedDateIso: today.iso,
   theme: loadTheme(),
+  profile: loadProfile(),
   modal: {
     open: false,
     mode: 'create', // 'create' | 'edit'
@@ -88,6 +107,9 @@ const state = {
   dayModal: {
     open: false,
     iso: null,
+  },
+  profileModal: {
+    open: false,
   },
 };
 
@@ -275,6 +297,31 @@ export function closeDayModal() {
   notify();
 }
 
+export function openProfileModal() {
+  state.profileModal = { open: true };
+  notify();
+}
+
+export function closeProfileModal() {
+  state.profileModal = { open: false };
+  notify();
+}
+
+export function updateProfile({ name, avatarDataUrl }) {
+  state.profile = {
+    name: typeof name === 'string' ? name.trim() : state.profile.name,
+    avatarDataUrl:
+      typeof avatarDataUrl === 'string' ? avatarDataUrl : state.profile.avatarDataUrl,
+  };
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(state.profile));
+  } catch {
+    // Ignore storage quota errors
+  }
+  state.profileModal = { open: false };
+  notify();
+}
+
 export function toggleTheme() {
   state.theme = state.theme === 'dark' ? 'light' : 'dark';
   try {
@@ -327,6 +374,9 @@ if (typeof window !== 'undefined') {
       notify();
     } else if (e.key === THEME_KEY) {
       state.theme = loadTheme();
+      notify();
+    } else if (e.key === PROFILE_KEY) {
+      state.profile = loadProfile();
       notify();
     }
   });

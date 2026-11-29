@@ -8,9 +8,27 @@ function getColorDot(colorId) {
   return found ? found.dot : 'bg-zinc-700 dark:bg-zinc-300';
 }
 
+function getInitials(name) {
+  if (!name) return '';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+  return parts[0].slice(0, 2).toUpperCase();
+}
+
 export function renderSidebar(container, state) {
-  const { calendars, activeCalendar, viewYear, viewMonthIndex, theme } = state;
+  const { calendars, activeCalendar, viewYear, viewMonthIndex, theme, profile } = state;
   const monthLabel = formatShortMonthYear(viewYear, viewMonthIndex);
+  const profileName = profile?.name || '';
+  const profileAvatar = profile?.avatarDataUrl || '';
+  const profileInitials = getInitials(profileName);
+
+  const avatarSmallHtml = profileAvatar
+    ? `<img src="${escapeHtml(profileAvatar)}" alt="${escapeHtml(profileName || 'Profile')}" class="w-full h-full object-cover" />`
+    : profileInitials
+      ? `<span class="text-[11px] font-semibold">${escapeHtml(profileInitials)}</span>`
+      : `<i data-lucide="user" class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400"></i>`;
 
   const mobilePillsHtml = calendars
     .map((cal) => {
@@ -97,7 +115,7 @@ export function renderSidebar(container, state) {
 
   container.innerHTML = `
     <!-- Top Brand Row -->
-    <div class="px-3 py-2.5 lg:p-4 lg:border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+    <div class="shrink-0 px-3 py-2.5 lg:p-4 lg:border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <div class="w-7 h-7 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center">
           <i data-lucide="book-open" class="w-4 h-4"></i>
@@ -126,6 +144,15 @@ export function renderSidebar(container, state) {
 
         <button
           type="button"
+          data-action="open-profile-modal"
+          title="${escapeHtml(profileName ? `${profileName} — Edit profile` : 'Set up profile')}"
+          class="lg:hidden w-7 h-7 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-800 overflow-hidden flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:border-zinc-400 transition-colors"
+        >
+          ${avatarSmallHtml}
+        </button>
+
+        <button
+          type="button"
           data-action="toggle-theme"
           title="Toggle dark mode"
           class="p-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
@@ -144,15 +171,15 @@ export function renderSidebar(container, state) {
       ${
         calendars.length > 0
           ? mobilePillsHtml
-          : `<span class="text-xs text-zinc-500 dark:text-zinc-400 py-1">No calendars yet — tap New to create one</span>`
+          : `<span class="text-xs text-zinc-500 dark:text-zinc-400 py-1">No tasks yet — tap New to create one</span>`
       }
     </div>
 
-    <!-- Desktop Vertical Calendar List -->
-    <div class="hidden lg:block p-3 flex-1 overflow-y-auto space-y-3">
-      <div class="flex items-center justify-between px-1">
+    <!-- Desktop Vertical Task List (Scrollable middle region) -->
+    <div class="hidden lg:flex lg:flex-col lg:flex-1 lg:min-h-0 p-3 gap-3">
+      <div class="shrink-0 flex items-center justify-between px-1">
         <span class="text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-          Calendars (${calendars.length})
+          Tasks (${calendars.length})
         </span>
         <button
           type="button"
@@ -163,19 +190,19 @@ export function renderSidebar(container, state) {
         </button>
       </div>
 
-      <div class="space-y-1">
+      <div class="flex-1 min-h-0 overflow-y-auto space-y-1 pr-0.5">
         ${
           calendars.length > 0
             ? desktopItemsHtml
             : `<div class="px-3 py-6 text-center rounded-md border border-dashed border-zinc-200 dark:border-zinc-800">
-                 <p class="text-xs text-zinc-500 dark:text-zinc-400">No calendars created yet.</p>
+                 <p class="text-xs text-zinc-500 dark:text-zinc-400">No tasks created yet.</p>
                </div>`
         }
       </div>
     </div>
 
-    <!-- Desktop Bottom CTA -->
-    <div class="hidden lg:block p-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40">
+    <!-- Desktop Bottom CTA & Local Profile (Pinned at bottom) -->
+    <div class="hidden lg:block shrink-0 p-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 space-y-2.5">
       <button
         type="button"
         data-action="open-create-modal"
@@ -184,7 +211,28 @@ export function renderSidebar(container, state) {
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M12 5v14M5 12h14" />
         </svg>
-        Create New Calendar
+        Create New Task
+      </button>
+
+      <button
+        type="button"
+        data-action="open-profile-modal"
+        class="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0c0c0e] hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors text-left"
+      >
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 overflow-hidden flex items-center justify-center shrink-0 text-zinc-700 dark:text-zinc-200">
+            ${avatarSmallHtml}
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate">
+              ${escapeHtml(profileName || 'Set up profile')}
+            </div>
+            <div class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+              ${profileName ? 'Local profile' : 'Add name & photo'}
+            </div>
+          </div>
+        </div>
+        <i data-lucide="pencil" class="w-3.5 h-3.5 text-zinc-400 shrink-0"></i>
       </button>
     </div>
   `;

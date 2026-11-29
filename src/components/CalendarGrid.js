@@ -10,7 +10,7 @@ export function renderCalendarGrid(container, state) {
           <i data-lucide="calendar-plus" class="w-5 h-5"></i>
         </div>
         <h3 class="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-          Create your first calendar
+          Create your first task
         </h3>
         <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto mt-1.5 leading-relaxed">
           Start tracking anything daily — Milk delivery, Daily work, Gym, Reading, or any custom habit — with instant Yes/No check-ins and live monthly reports.
@@ -21,7 +21,7 @@ export function renderCalendarGrid(container, state) {
           class="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-medium bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 transition-colors active:scale-[0.98]"
         >
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-          Create New Calendar
+          Create New Task
         </button>
       </div>
     `;
