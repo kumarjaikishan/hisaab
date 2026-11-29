@@ -4,7 +4,27 @@ import { escapeHtml } from '../utils/html.js';
 export function renderCalendarGrid(container, state) {
   const { activeCalendar, viewYear, viewMonthIndex, selectedDateIso } = state;
   if (!activeCalendar) {
-    container.innerHTML = '';
+    container.innerHTML = `
+      <div class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0c0c0e] p-8 sm:p-12 text-center shadow-sm">
+        <div class="mx-auto w-11 h-11 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 flex items-center justify-center text-zinc-600 dark:text-zinc-300 mb-4">
+          <i data-lucide="calendar-plus" class="w-5 h-5"></i>
+        </div>
+        <h3 class="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+          Create your first calendar
+        </h3>
+        <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto mt-1.5 leading-relaxed">
+          Start tracking anything daily — Milk delivery, Daily work, Gym, Reading, or any custom habit — with instant Yes/No check-ins and live monthly reports.
+        </p>
+        <button
+          type="button"
+          data-action="open-create-modal"
+          class="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-medium bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 transition-colors active:scale-[0.98]"
+        >
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          Create New Calendar
+        </button>
+      </div>
+    `;
     return;
   }
 
@@ -113,95 +133,6 @@ export function renderCalendarGrid(container, state) {
       <!-- Full Month Grid -->
       <div class="grid grid-cols-7">
         ${cellsHtml}
-      </div>
-
-      <!-- Selected Day Quick Action Bar (Thumb-friendly on mobile) -->
-      <div class="px-3 sm:px-4 py-2.5 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0c0c0e] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div class="flex items-center gap-2 text-xs">
-          <span class="font-medium text-zinc-900 dark:text-zinc-100 tabular-nums">
-            ${escapeHtml(formatReadableDate(activeSelectedIso))}
-          </span>
-          ${
-            isSelectedToday
-              ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">Today</span>`
-              : ''
-          }
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button
-            type="button"
-            data-action="mark-day"
-            data-iso="${activeSelectedIso}"
-            data-status="yes"
-            class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors active:scale-[0.98] ${
-              selectedStatus === 'yes'
-                ? 'bg-emerald-600 text-white border-emerald-600'
-                : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-emerald-500'
-            }"
-          >
-            <i data-lucide="check" class="w-3.5 h-3.5 stroke-[2.5]"></i>
-            ${escapeHtml(yesLabel)}
-          </button>
-          <button
-            type="button"
-            data-action="mark-day"
-            data-iso="${activeSelectedIso}"
-            data-status="no"
-            class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors active:scale-[0.98] ${
-              selectedStatus === 'no'
-                ? 'bg-rose-600 text-white border-rose-600'
-                : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-rose-500'
-            }"
-          >
-            <i data-lucide="x" class="w-3.5 h-3.5 stroke-[2.5]"></i>
-            ${escapeHtml(noLabel)}
-          </button>
-          <button
-            type="button"
-            data-action="clear-day"
-            data-iso="${activeSelectedIso}"
-            ${!selectedStatus ? 'disabled' : ''}
-            class="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors ${
-              !selectedStatus ? 'opacity-50 pointer-events-none cursor-not-allowed' : ''
-            }"
-          >
-            <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
-            Clear
-          </button>
-        </div>
-      </div>
-
-      <!-- Footer Legend & Keyboard Hints -->
-      <div class="px-3 sm:px-4 py-2 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
-        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
-          <span class="inline-flex items-center gap-1.5">
-            <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-xs bg-emerald-600 text-white">
-              <i data-lucide="check" class="w-2.5 h-2.5 stroke-[3]"></i>
-            </span>
-            ${escapeHtml(yesLabel)}
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-xs bg-rose-600 text-white">
-              <i data-lucide="x" class="w-2.5 h-2.5 stroke-[3]"></i>
-            </span>
-            ${escapeHtml(noLabel)}
-          </span>
-          <span class="inline-flex items-center gap-1">
-            <i data-lucide="circle-dashed" class="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-600"></i>
-            Unmarked
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-sm ring-2 ring-zinc-900 dark:ring-zinc-100"></span>
-            Today
-          </span>
-        </div>
-        <div class="hidden sm:flex items-center gap-3 tabular-nums">
-          <span>Click any date to mark Yes / No</span>
-          <span>·</span>
-          <span><kbd class="px-1 py-0.5 rounded bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 font-mono text-[10px]">Y</kbd> / <kbd class="px-1 py-0.5 rounded bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 font-mono text-[10px]">N</kbd> mark today</span>
-          <span>·</span>
-          <span><kbd class="px-1 py-0.5 rounded bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 font-mono text-[10px]">←</kbd> <kbd class="px-1 py-0.5 rounded bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 font-mono text-[10px]">→</kbd> month</span>
-        </div>
       </div>
     </div>
   `;

@@ -78,10 +78,16 @@ export function renderSidebar(container, state) {
               title="Edit calendar"
               class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-500 dark:text-zinc-400 transition-opacity"
             >
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 20h9" />
-                <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z" />
-              </svg>
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+            <button
+              type="button"
+              data-action="delete-calendar"
+              data-id="${escapeHtml(cal.id)}"
+              title="Delete calendar"
+              class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded hover:bg-rose-100 dark:hover:bg-rose-950/60 text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 transition-opacity"
+            >
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             </button>
           </div>
         </div>
@@ -93,8 +99,8 @@ export function renderSidebar(container, state) {
     <!-- Top Brand Row -->
     <div class="px-3 py-2.5 lg:p-4 lg:border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
-        <div class="w-7 h-7 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center font-semibold text-xs tracking-tight">
-          H
+        <div class="w-7 h-7 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
         </div>
         <div>
           <h1 class="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 leading-none">
@@ -135,7 +141,11 @@ export function renderSidebar(container, state) {
 
     <!-- Mobile Horizontal Calendar Switcher -->
     <div class="lg:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar px-3 pb-2.5">
-      ${mobilePillsHtml}
+      ${
+        calendars.length > 0
+          ? mobilePillsHtml
+          : `<span class="text-xs text-zinc-500 dark:text-zinc-400 py-1">No calendars yet — tap New to create one</span>`
+      }
     </div>
 
     <!-- Desktop Vertical Calendar List -->
@@ -154,7 +164,13 @@ export function renderSidebar(container, state) {
       </div>
 
       <div class="space-y-1">
-        ${desktopItemsHtml}
+        ${
+          calendars.length > 0
+            ? desktopItemsHtml
+            : `<div class="px-3 py-6 text-center rounded-md border border-dashed border-zinc-200 dark:border-zinc-800">
+                 <p class="text-xs text-zinc-500 dark:text-zinc-400">No calendars created yet.</p>
+               </div>`
+        }
       </div>
     </div>
 

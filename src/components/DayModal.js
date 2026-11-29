@@ -136,27 +136,36 @@ export function renderDayModal(container, state) {
               </div>
             </button>
           </div>
-        </div>
 
-        <!-- Footer -->
-        <div class="px-5 py-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 flex items-center justify-between gap-2">
+          <!-- Unmarked / Clear Option -->
           <button
             type="button"
             data-action="modal-clear-day"
             data-iso="${iso}"
-            ${!status ? 'disabled' : ''}
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors ${
-              !status ? 'opacity-50 pointer-events-none cursor-not-allowed' : ''
+            class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg border transition-all active:scale-[0.98] ${
+              status === null
+                ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-100'
+                : 'bg-zinc-50/70 dark:bg-zinc-900/50 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
             }"
           >
-            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-            Clear Mark
+            <span class="inline-flex items-center gap-2.5">
+              <i data-lucide="circle-dashed" class="w-4 h-4"></i>
+              <span class="text-xs font-semibold tracking-tight">Unmarked / Clear</span>
+            </span>
+            <span class="text-[11px] ${
+              status === null ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-400 dark:text-zinc-500'
+            }">
+              Remove status
+            </span>
           </button>
+        </div>
 
+        <!-- Footer -->
+        <div class="px-5 py-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 flex items-center justify-end gap-2">
           <button
             type="button"
             data-action="close-day-modal"
-            class="px-3.5 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            class="w-full sm:w-auto px-4 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
           >
             Cancel
           </button>

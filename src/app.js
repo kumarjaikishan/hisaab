@@ -98,10 +98,12 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'delete-calendar': {
+      e.stopPropagation();
       const id = actionEl.dataset.id;
       const ok = deleteCalendar(id);
       if (ok) {
         closeModal();
+        closeDayModal();
         showToast('Calendar deleted');
       }
       break;

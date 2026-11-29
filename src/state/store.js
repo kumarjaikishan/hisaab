@@ -1,4 +1,4 @@
-import { getTodayParts, shiftMonth, toISODate } from '../utils/date.js';
+import { getTodayParts, shiftMonth } from '../utils/date.js';
 
 const STORAGE_KEY = 'cadence_calendars_v1';
 const ACTIVE_CALENDAR_KEY = 'cadence_active_calendar_v1';
@@ -11,50 +11,6 @@ export const CALENDAR_COLORS = [
   { id: 'amber', label: 'Amber', dot: 'bg-amber-500' },
   { id: 'rose', label: 'Rose', dot: 'bg-rose-600' },
 ];
-
-function createSeedData() {
-  const today = getTodayParts();
-  const milkEntries = {};
-  const workEntries = {};
-
-  // Populate realistic sample entries for earlier days of the current month
-  // leaving today unmarked or partially marked so user can interact immediately
-  for (let d = 1; d < today.day; d++) {
-    const iso = toISODate(today.year, today.monthIndex, d);
-    // Milk: mostly yes, a couple of nos
-    milkEntries[iso] = d % 7 === 0 ? 'no' : 'yes';
-    // Daily Work: weekday yes, some weekends no
-    const dow = new Date(today.year, today.monthIndex, d).getDay();
-    if (dow === 0) {
-      workEntries[iso] = 'no';
-    } else {
-      workEntries[iso] = d % 9 === 0 ? 'no' : 'yes';
-    }
-  }
-
-  return [
-    {
-      id: 'cal-milk',
-      name: 'Milk Delivery',
-      description: 'Daily morning milk delivery check',
-      yesLabel: 'Yes',
-      noLabel: 'No',
-      color: 'blue',
-      createdAt: Date.now() - 86400000 * 10,
-      entries: milkEntries,
-    },
-    {
-      id: 'cal-work',
-      name: 'Daily Work',
-      description: 'Attended / completed daily work',
-      yesLabel: 'Yes',
-      noLabel: 'No',
-      color: 'zinc',
-      createdAt: Date.now() - 86400000 * 5,
-      entries: workEntries,
-    },
-  ];
-}
 
 function sanitizeCalendars(list) {
   if (!Array.isArray(list)) return [];
@@ -86,17 +42,11 @@ function loadCalendars() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      const seeded = createSeedData();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
-      return seeded;
+      return [];
     }
-    const parsed = sanitizeCalendars(JSON.parse(raw));
-    if (parsed.length > 0) {
-      return parsed;
-    }
-    return createSeedData();
+    return sanitizeCalendars(JSON.parse(raw));
   } catch {
-    return createSeedData();
+    return [];
   }
 }
 
@@ -155,6 +105,8 @@ function persistActiveCalendarId() {
   try {
     if (state.activeCalendarId) {
       localStorage.setItem(ACTIVE_CALENDAR_KEY, state.activeCalendarId);
+    } else {
+      localStorage.removeItem(ACTIVE_CALENDAR_KEY);
     }
   } catch {
     // Ignore storage errors gracefully
@@ -289,10 +241,9 @@ export function updateCalendar(id, { name, description, yesLabel, noLabel, color
 }
 
 export function deleteCalendar(id) {
-  if (state.calendars.length <= 1) {
-    // Keep at least one calendar, or clear its entries
-    return false;
-  }
+  const exists = state.calendars.some((c) => c.id === id);
+  if (!exists) return false;
+
   state.calendars = state.calendars.filter((c) => c.id !== id);
   if (state.activeCalendarId === id) {
     state.activeCalendarId = state.calendars[0]?.id || null;

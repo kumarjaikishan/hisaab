@@ -16,7 +16,7 @@ export function renderCalendarModal(container, state) {
   const yesVal = target ? target.yesLabel : 'Yes';
   const noVal = target ? target.noLabel : 'No';
   const colorVal = target ? target.color : 'blue';
-  const canDelete = isEdit && calendars.length > 1;
+  const canDelete = isEdit;
 
   const colorOptionsHtml = CALENDAR_COLORS.map((c) => {
     const selected = c.id === colorVal;

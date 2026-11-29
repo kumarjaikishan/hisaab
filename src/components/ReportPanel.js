@@ -88,9 +88,16 @@ export function renderReportPanel(container, state) {
               ${report.yesCount}
             </span>
             <span class="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
-              / ${report.totalDays}
+              / ${report.isCurrentMonth ? report.elapsedDays : report.totalDays} ${report.isCurrentMonth ? 'till date' : ''}
             </span>
           </div>
+          ${
+            report.isCurrentMonth
+              ? `<div class="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+                   ${report.yesCount} / ${report.totalDays} total monthly
+                 </div>`
+              : ''
+          }
         </div>
 
         <div class="p-3 rounded-md border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40">
@@ -105,9 +112,16 @@ export function renderReportPanel(container, state) {
               ${report.noCount}
             </span>
             <span class="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
-              missed
+              / ${report.isCurrentMonth ? report.elapsedDays : report.totalDays} ${report.isCurrentMonth ? 'till date' : 'missed'}
             </span>
           </div>
+          ${
+            report.isCurrentMonth
+              ? `<div class="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+                   ${report.noCount} / ${report.totalDays} total monthly
+                 </div>`
+              : ''
+          }
         </div>
 
         <div class="p-3 rounded-md border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40">
@@ -116,11 +130,14 @@ export function renderReportPanel(container, state) {
           </div>
           <div class="mt-1 flex items-baseline gap-1.5">
             <span class="text-2xl font-semibold tracking-tight tabular-nums text-zinc-900 dark:text-zinc-100">
-              ${report.rateOfMarked}%
+              ${report.isCurrentMonth ? report.rateOfElapsed : report.rateOfMarked}%
             </span>
             <span class="text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
-              of marked
+              ${report.isCurrentMonth ? 'till date' : 'of marked'}
             </span>
+          </div>
+          <div class="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+            ${report.rateOfMonth}% of ${report.totalDays}d month
           </div>
         </div>
 
