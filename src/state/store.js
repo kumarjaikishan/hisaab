@@ -111,6 +111,14 @@ const state = {
   profileModal: {
     open: false,
   },
+  confirmModal: {
+    open: false,
+    title: '',
+    message: '',
+    confirmLabel: 'Confirm',
+    actionType: null,
+    payload: null,
+  },
 };
 
 const listeners = new Set();
@@ -328,6 +336,30 @@ export function openProfileModal() {
 
 export function closeProfileModal() {
   state.profileModal = { open: false };
+  notify();
+}
+
+export function openConfirmModal({ title, message, confirmLabel = 'Confirm', actionType, payload = null }) {
+  state.confirmModal = {
+    open: true,
+    title,
+    message,
+    confirmLabel,
+    actionType,
+    payload,
+  };
+  notify();
+}
+
+export function closeConfirmModal() {
+  state.confirmModal = {
+    open: false,
+    title: '',
+    message: '',
+    confirmLabel: 'Confirm',
+    actionType: null,
+    payload: null,
+  };
   notify();
 }
 

@@ -1,5 +1,6 @@
 import {
   clearMonthEntries,
+  closeConfirmModal,
   closeDayModal,
   closeModal,
   closeProfileModal,
@@ -10,6 +11,7 @@ import {
   goToToday,
   importAllData,
   navigateMonth,
+  openConfirmModal,
   openDayModal,
   openModal,
   openProfileModal,
@@ -30,6 +32,7 @@ import { renderReportPanel } from './components/ReportPanel.js';
 import { renderCalendarModal } from './components/CalendarModal.js';
 import { renderDayModal } from './components/DayModal.js';
 import { renderProfileModal, resizeAvatarFile } from './components/ProfileModal.js';
+import { renderConfirmModal } from './components/ConfirmModal.js';
 
 const sidebarRoot = document.getElementById('sidebar-root');
 const headerRoot = document.getElementById('header-root');
@@ -38,6 +41,7 @@ const reportRoot = document.getElementById('report-root');
 const modalRoot = document.getElementById('modal-root');
 const dayModalRoot = document.getElementById('day-modal-root');
 const profileModalRoot = document.getElementById('profile-modal-root');
+const confirmModalRoot = document.getElementById('confirm-modal-root');
 const toastRoot = document.getElementById('toast-root');
 
 let toastTimer = null;
@@ -68,6 +72,7 @@ function render(state) {
   renderCalendarModal(modalRoot, state);
   renderDayModal(dayModalRoot, state);
   renderProfileModal(profileModalRoot, state);
+  renderConfirmModal(confirmModalRoot, state);
   if (window.lucide) {
     window.lucide.createIcons();
   }
@@ -131,11 +136,35 @@ document.addEventListener('click', (e) => {
       const { activeCalendar, viewYear, viewMonthIndex } = getState();
       if (!activeCalendar) break;
       const label = formatMonthYear(viewYear, viewMonthIndex);
-      if (!window.confirm(`Clear all marks for "${activeCalendar.name}" in ${label}?`)) {
-        break;
+      openConfirmModal({
+        title: `Clear ${label}?`,
+        message: `All marked dates for "${activeCalendar.name}" in ${label} will be unmarked. This cannot be undone.`,
+        confirmLabel: 'Clear Month',
+        actionType: 'clear-month',
+        payload: { viewYear, viewMonthIndex, label },
+      });
+      break;
+    }
+    case 'close-confirm-modal': {
+      closeConfirmModal();
+      break;
+    }
+    case 'confirm-modal-backdrop': {
+      if (e.target === actionEl) {
+        closeConfirmModal();
       }
-      const removed = clearMonthEntries(viewYear, viewMonthIndex);
-      showToast(removed > 0 ? `Cleared ${removed} marks in ${label}` : `No marks in ${label}`);
+      break;
+    }
+    case 'confirm-modal-proceed': {
+      const { confirmModal } = getState();
+      if (confirmModal.actionType === 'clear-month' && confirmModal.payload) {
+        const { viewYear, viewMonthIndex, label } = confirmModal.payload;
+        const removed = clearMonthEntries(viewYear, viewMonthIndex);
+        closeConfirmModal();
+        showToast(removed > 0 ? `Cleared ${removed} marks in ${label}` : `No marks in ${label}`);
+      } else {
+        closeConfirmModal();
+      }
       break;
     }
     case 'mark-day': {
@@ -307,6 +336,11 @@ document.addEventListener('submit', (e) => {
 document.addEventListener('keydown', (e) => {
   const state = getState();
 
+  if (e.key === 'Escape' && state.confirmModal.open) {
+    closeConfirmModal();
+    return;
+  }
+
   if (e.key === 'Escape' && state.profileModal.open) {
     closeProfileModal();
     return;
@@ -328,6 +362,7 @@ document.addEventListener('keydown', (e) => {
     state.modal.open ||
     state.dayModal.open ||
     state.profileModal.open ||
+    state.confirmModal.open ||
     tag === 'INPUT' ||
     tag === 'TEXTAREA'
   ) {

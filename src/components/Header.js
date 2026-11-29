@@ -126,19 +126,6 @@ export function renderHeader(container, state) {
 
         <button
           type="button"
-          data-action="clear-month"
-          ${!hasMonthEntries ? 'disabled' : ''}
-          title="Clear all marks for ${escapeHtml(monthYearLabel)}"
-          class="inline-flex items-center gap-1 px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors ${
-            !hasMonthEntries ? 'opacity-50 pointer-events-none cursor-not-allowed' : ''
-          }"
-        >
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-          Clear Month
-        </button>
-
-        <button
-          type="button"
           data-action="import-data"
           title="Import calendars from JSON"
           class="px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
