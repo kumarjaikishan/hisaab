@@ -77,7 +77,10 @@ export function renderReportPanel(container, state) {
       <!-- 2x2 Compact Metric Grid -->
       <div class="grid grid-cols-2 gap-2.5">
         <div class="p-3 rounded-md border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40">
-          <div class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+          <div class="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+            <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-xs bg-emerald-600 text-white">
+              <i data-lucide="check" class="w-2.5 h-2.5 stroke-[3]"></i>
+            </span>
             ${escapeHtml(yesLabel)} Days
           </div>
           <div class="mt-1 flex items-baseline gap-1.5">
@@ -91,7 +94,10 @@ export function renderReportPanel(container, state) {
         </div>
 
         <div class="p-3 rounded-md border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40">
-          <div class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+          <div class="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+            <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-xs bg-rose-600 text-white">
+              <i data-lucide="x" class="w-2.5 h-2.5 stroke-[3]"></i>
+            </span>
             ${escapeHtml(noLabel)} Days
           </div>
           <div class="mt-1 flex items-baseline gap-1.5">

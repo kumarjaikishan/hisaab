@@ -1,4 +1,5 @@
 import {
+  closeDayModal,
   closeModal,
   createCalendar,
   deleteCalendar,
@@ -7,6 +8,7 @@ import {
   goToToday,
   importAllData,
   navigateMonth,
+  openDayModal,
   openModal,
   selectDate,
   setActiveCalendar,
@@ -22,12 +24,14 @@ import { renderHeader } from './components/Header.js';
 import { renderCalendarGrid } from './components/CalendarGrid.js';
 import { renderReportPanel } from './components/ReportPanel.js';
 import { renderCalendarModal } from './components/CalendarModal.js';
+import { renderDayModal } from './components/DayModal.js';
 
 const sidebarRoot = document.getElementById('sidebar-root');
 const headerRoot = document.getElementById('header-root');
 const calendarRoot = document.getElementById('calendar-root');
 const reportRoot = document.getElementById('report-root');
 const modalRoot = document.getElementById('modal-root');
+const dayModalRoot = document.getElementById('day-modal-root');
 const toastRoot = document.getElementById('toast-root');
 
 let toastTimer = null;
@@ -56,6 +60,7 @@ function render(state) {
   renderCalendarGrid(calendarRoot, state);
   renderReportPanel(reportRoot, state);
   renderCalendarModal(modalRoot, state);
+  renderDayModal(dayModalRoot, state);
   if (window.lucide) {
     window.lucide.createIcons();
   }
@@ -126,6 +131,34 @@ document.addEventListener('click', (e) => {
       setDayStatus(iso, null, { toggleOff: false });
       break;
     }
+    case 'open-day-modal': {
+      const iso = actionEl.dataset.iso;
+      openDayModal(iso);
+      break;
+    }
+    case 'close-day-modal': {
+      closeDayModal();
+      break;
+    }
+    case 'day-modal-backdrop': {
+      if (e.target === actionEl) {
+        closeDayModal();
+      }
+      break;
+    }
+    case 'modal-mark-day': {
+      const iso = actionEl.dataset.iso;
+      const status = actionEl.dataset.status;
+      setDayStatus(iso, status, { toggleOff: false });
+      closeDayModal();
+      break;
+    }
+    case 'modal-clear-day': {
+      const iso = actionEl.dataset.iso;
+      setDayStatus(iso, null, { toggleOff: false });
+      closeDayModal();
+      break;
+    }
     case 'select-day': {
       const iso = actionEl.dataset.iso;
       selectDate(iso);
@@ -155,7 +188,7 @@ document.addEventListener('click', (e) => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `cadence-calendars-${getTodayParts().iso}.json`;
+      a.download = `hisaab-calendars-${getTodayParts().iso}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('Exported calendars JSON');
@@ -196,6 +229,11 @@ document.addEventListener('submit', (e) => {
 document.addEventListener('keydown', (e) => {
   const state = getState();
 
+  if (e.key === 'Escape' && state.dayModal.open) {
+    closeDayModal();
+    return;
+  }
+
   if (e.key === 'Escape' && state.modal.open) {
     closeModal();
     return;
@@ -203,7 +241,7 @@ document.addEventListener('keydown', (e) => {
 
   // Ignore shortcuts when typing in inputs or when modal is open
   const tag = document.activeElement?.tagName;
-  if (state.modal.open || tag === 'INPUT' || tag === 'TEXTAREA') {
+  if (state.modal.open || state.dayModal.open || tag === 'INPUT' || tag === 'TEXTAREA') {
     return;
   }
 
@@ -215,9 +253,9 @@ document.addEventListener('keydown', (e) => {
     setDayStatus(getTodayParts().iso, 'yes', { toggleOff: true });
   } else if (e.key === 'n' || e.key === 'N') {
     setDayStatus(getTodayParts().iso, 'no', { toggleOff: true });
-  } else if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.action === 'select-day') {
+  } else if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.action === 'open-day-modal') {
     e.preventDefault();
-    selectDate(e.target.dataset.iso);
+    openDayModal(e.target.dataset.iso);
   } else if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.action === 'select-calendar') {
     e.preventDefault();
     setActiveCalendar(e.target.dataset.id);

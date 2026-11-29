@@ -120,6 +120,15 @@ export function renderHeader(container, state) {
 
         <button
           type="button"
+          data-action="import-data"
+          title="Import calendars from JSON"
+          class="px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          Import
+        </button>
+
+        <button
+          type="button"
           data-action="export-data"
           title="Export all calendars as JSON"
           class="px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"

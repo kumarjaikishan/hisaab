@@ -94,14 +94,14 @@ export function renderSidebar(container, state) {
     <div class="px-3 py-2.5 lg:p-4 lg:border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <div class="w-7 h-7 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center font-semibold text-xs tracking-tight">
-          C
+          H
         </div>
         <div>
           <h1 class="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 leading-none">
-            Cadence
+            Hisaab
           </h1>
           <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-none">
-            Daily Yes/No Trackers
+            by webnex
           </p>
         </div>
       </div>

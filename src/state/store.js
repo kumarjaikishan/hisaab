@@ -135,6 +135,10 @@ const state = {
     mode: 'create', // 'create' | 'edit'
     calendarId: null,
   },
+  dayModal: {
+    open: false,
+    iso: null,
+  },
 };
 
 const listeners = new Set();
@@ -306,6 +310,17 @@ export function openModal(mode = 'create', calendarId = null) {
 
 export function closeModal() {
   state.modal = { open: false, mode: 'create', calendarId: null };
+  notify();
+}
+
+export function openDayModal(iso) {
+  state.selectedDateIso = iso;
+  state.dayModal = { open: true, iso };
+  notify();
+}
+
+export function closeDayModal() {
+  state.dayModal = { open: false, iso: null };
   notify();
 }
 

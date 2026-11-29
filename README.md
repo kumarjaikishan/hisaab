@@ -1,4 +1,4 @@
-# Cadence — Daily Calendar & Habit Tracker
+# Hisaab by webnex
 
 A modular multi-calendar Yes/No daily tracker with live monthly reports, built with HTML, Tailwind CSS, Lucide Icons, and ES Modules.
 
