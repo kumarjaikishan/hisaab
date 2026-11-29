@@ -1,4 +1,5 @@
 import {
+  clearMonthEntries,
   closeDayModal,
   closeModal,
   closeProfileModal,
@@ -20,7 +21,7 @@ import {
   updateCalendar,
   updateProfile,
 } from './state/store.js';
-import { getTodayParts } from './utils/date.js';
+import { formatMonthYear, getTodayParts } from './utils/date.js';
 import { escapeHtml } from './utils/html.js';
 import { renderSidebar } from './components/Sidebar.js';
 import { renderHeader } from './components/Header.js';
@@ -124,6 +125,17 @@ document.addEventListener('click', (e) => {
     }
     case 'go-today': {
       goToToday();
+      break;
+    }
+    case 'clear-month': {
+      const { activeCalendar, viewYear, viewMonthIndex } = getState();
+      if (!activeCalendar) break;
+      const label = formatMonthYear(viewYear, viewMonthIndex);
+      if (!window.confirm(`Clear all marks for "${activeCalendar.name}" in ${label}?`)) {
+        break;
+      }
+      const removed = clearMonthEntries(viewYear, viewMonthIndex);
+      showToast(removed > 0 ? `Cleared ${removed} marks in ${label}` : `No marks in ${label}`);
       break;
     }
     case 'mark-day': {

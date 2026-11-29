@@ -38,10 +38,14 @@ export function renderHeader(container, state) {
   }
 
   const today = getTodayParts();
-  const todayStatus = activeCalendar.entries?.[today.iso] || null;
   const monthYearLabel = formatMonthYear(viewYear, viewMonthIndex);
   const isViewingCurrentMonth =
     viewYear === today.year && viewMonthIndex === today.monthIndex;
+
+  const monthPrefix = `${viewYear}-${String(viewMonthIndex + 1).padStart(2, '0')}-`;
+  const hasMonthEntries = Object.keys(activeCalendar.entries || {}).some((k) =>
+    k.startsWith(monthPrefix)
+  );
 
   container.innerHTML = `
     <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
@@ -118,6 +122,19 @@ export function renderHeader(container, state) {
           }"
         >
           Today
+        </button>
+
+        <button
+          type="button"
+          data-action="clear-month"
+          ${!hasMonthEntries ? 'disabled' : ''}
+          title="Clear all marks for ${escapeHtml(monthYearLabel)}"
+          class="inline-flex items-center gap-1 px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors ${
+            !hasMonthEntries ? 'opacity-50 pointer-events-none cursor-not-allowed' : ''
+          }"
+        >
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          Clear Month
         </button>
 
         <button

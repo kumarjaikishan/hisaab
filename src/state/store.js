@@ -218,6 +218,30 @@ export function cycleDayStatus(iso) {
   setDayStatus(iso, next, { toggleOff: false });
 }
 
+/**
+ * Removes all marked entries for the given (year, monthIndex) on the active task.
+ */
+export function clearMonthEntries(year, monthIndex) {
+  const cal = state.calendars.find((c) => c.id === state.activeCalendarId);
+  if (!cal || !cal.entries) return 0;
+
+  const prefix = `${year}-${String(monthIndex + 1).padStart(2, '0')}-`;
+  let removed = 0;
+
+  for (const key of Object.keys(cal.entries)) {
+    if (key.startsWith(prefix)) {
+      delete cal.entries[key];
+      removed += 1;
+    }
+  }
+
+  if (removed > 0) {
+    persistCalendars();
+    notify();
+  }
+  return removed;
+}
+
 export function createCalendar({ name, description, yesLabel, noLabel, color }) {
   const trimmedName = name.trim();
   if (!trimmedName) return null;
