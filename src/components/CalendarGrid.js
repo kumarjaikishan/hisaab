@@ -47,17 +47,17 @@ export function renderCalendarGrid(container, state) {
 
   const cellsHtml = cells
     .map((cell) => {
+      if (!cell.isCurrentMonth) {
+        return `<div aria-hidden="true" class="min-h-[58px] sm:min-h-[96px] border-r border-b border-zinc-200/60 dark:border-zinc-800/50 bg-zinc-50/50 dark:bg-zinc-950/40"></div>`;
+      }
+
       const status = entries[cell.iso] || null;
-      const isOutside = !cell.isCurrentMonth;
       const isSelected = cell.iso === activeSelectedIso;
 
       let surfaceClass =
         'bg-white dark:bg-[#0c0c0e] hover:bg-zinc-50 dark:hover:bg-zinc-900/80 border-zinc-200/80 dark:border-zinc-800/80';
 
-      if (isOutside) {
-        surfaceClass =
-          'bg-zinc-50/70 dark:bg-zinc-950/60 text-zinc-400 dark:text-zinc-600 border-zinc-200/60 dark:border-zinc-800/50 hover:bg-zinc-100/60 dark:hover:bg-zinc-900/40';
-      } else if (status === 'yes') {
+      if (status === 'yes') {
         surfaceClass =
           'bg-emerald-50/85 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800/70 hover:bg-emerald-50 dark:hover:bg-emerald-950/45';
       } else if (status === 'no') {
@@ -73,9 +73,7 @@ export function renderCalendarGrid(container, state) {
 
       const dayNumberClass = cell.isToday
         ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 px-1.5 py-0.5 rounded font-semibold'
-        : isOutside
-          ? 'text-zinc-400 dark:text-zinc-600 font-normal'
-          : 'text-zinc-800 dark:text-zinc-200 font-medium';
+        : 'text-zinc-800 dark:text-zinc-200 font-medium';
 
       // Icon-only status indicator on the date cell (no "Yes" / "No" text)
       const cellStatusIconHtml =
