@@ -392,6 +392,7 @@ export function exportAllData() {
   return JSON.stringify(
     {
       exportedAt: new Date().toISOString(),
+      profile: state.profile,
       calendars: state.calendars,
     },
     null,
@@ -405,10 +406,28 @@ export function importAllData(jsonText) {
     const list = Array.isArray(parsed) ? parsed : parsed?.calendars;
     const clean = sanitizeCalendars(list);
     if (clean.length === 0) return false;
+
     state.calendars = clean;
     state.activeCalendarId = clean[0].id;
     persistCalendars();
     persistActiveCalendarId();
+
+    if (parsed && !Array.isArray(parsed) && parsed.profile && typeof parsed.profile === 'object') {
+      state.profile = {
+        name: typeof parsed.profile.name === 'string' ? parsed.profile.name.trim() : '',
+        avatarDataUrl:
+          typeof parsed.profile.avatarDataUrl === 'string' &&
+          parsed.profile.avatarDataUrl.startsWith('data:image/')
+            ? parsed.profile.avatarDataUrl
+            : '',
+      };
+      try {
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(state.profile));
+      } catch {
+        // ignore
+      }
+    }
+
     notify();
     return true;
   } catch {

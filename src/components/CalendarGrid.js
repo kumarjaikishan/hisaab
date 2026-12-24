@@ -54,15 +54,16 @@ export function renderCalendarGrid(container, state) {
       const status = entries[cell.iso] || null;
       const isSelected = cell.iso === activeSelectedIso;
 
-      let surfaceClass =
-        'bg-white dark:bg-[#0c0c0e] hover:bg-zinc-50 dark:hover:bg-zinc-900/80 border-zinc-200/80 dark:border-zinc-800/80';
+      let surfaceClass = cell.isToday
+        ? 'bg-zinc-50/90 dark:bg-zinc-900/70 hover:bg-zinc-100/80 dark:hover:bg-zinc-900 border-zinc-200/80 dark:border-zinc-800/80'
+        : 'bg-white dark:bg-[#0c0c0e] hover:bg-zinc-50/90 dark:hover:bg-zinc-900/70 border-zinc-200/80 dark:border-zinc-800/80';
 
       if (status === 'yes') {
         surfaceClass =
-          'bg-emerald-50/85 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800/70 hover:bg-emerald-50 dark:hover:bg-emerald-950/45';
+          'bg-emerald-50/85 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800/70 hover:bg-emerald-50 dark:hover:bg-emerald-950/50';
       } else if (status === 'no') {
         surfaceClass =
-          'bg-rose-50/85 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800/70 hover:bg-rose-50 dark:hover:bg-rose-950/45';
+          'bg-rose-50/85 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800/70 hover:bg-rose-50 dark:hover:bg-rose-950/50';
       }
 
       const ringClass = cell.isToday
@@ -85,7 +86,7 @@ export function renderCalendarGrid(container, state) {
             ? `<span title="${escapeHtml(noLabel)}" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-rose-600 text-white shadow-xs">
                  <i data-lucide="x" class="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.75]"></i>
                </span>`
-            : `<span title="Not marked" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 text-zinc-300 dark:text-zinc-700">
+            : `<span title="Not marked" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 text-zinc-200 dark:text-zinc-800 group-hover:text-zinc-400 dark:group-hover:text-zinc-600 transition-colors">
                  <i data-lucide="circle-dashed" class="w-4 h-4"></i>
                </span>`;
 
@@ -96,7 +97,7 @@ export function renderCalendarGrid(container, state) {
           role="button"
           tabindex="0"
           aria-label="${cell.iso}${cell.isToday ? ' (Today)' : ''}: ${status || 'Unmarked'}"
-          class="calendar-cell relative min-h-[58px] sm:min-h-[96px] p-1 sm:p-2 border-r border-b flex flex-col justify-between cursor-pointer select-none ${surfaceClass} ${ringClass}"
+          class="calendar-cell group relative min-h-[58px] sm:min-h-[96px] p-1 sm:p-2 border-r border-b flex flex-col justify-between cursor-pointer select-none ${surfaceClass} ${ringClass}"
         >
           <!-- Top Row: Day number + Today pill -->
           <div class="flex items-center justify-between gap-0.5">
@@ -128,8 +129,8 @@ export function renderCalendarGrid(container, state) {
         ${weekdayHeadersHtml}
       </div>
 
-      <!-- Full Month Grid -->
-      <div class="grid grid-cols-7">
+      <!-- Full Month Grid (-mr-px -mb-px prevents double borders on outer edges) -->
+      <div class="grid grid-cols-7 -mr-px -mb-px">
         ${cellsHtml}
       </div>
     </div>

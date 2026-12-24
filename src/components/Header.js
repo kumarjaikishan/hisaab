@@ -42,11 +42,6 @@ export function renderHeader(container, state) {
   const isViewingCurrentMonth =
     viewYear === today.year && viewMonthIndex === today.monthIndex;
 
-  const monthPrefix = `${viewYear}-${String(viewMonthIndex + 1).padStart(2, '0')}-`;
-  const hasMonthEntries = Object.keys(activeCalendar.entries || {}).some((k) =>
-    k.startsWith(monthPrefix)
-  );
-
   container.innerHTML = `
     <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <!-- Top/Left: Active Calendar Title & Quick Today Check-in -->
@@ -61,8 +56,10 @@ export function renderHeader(container, state) {
                 type="button"
                 data-action="edit-calendar"
                 data-id="${escapeHtml(activeCalendar.id)}"
-                class="text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 px-2 py-0.5 rounded border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors shrink-0"
+                title="Edit task"
+                class="inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 px-2 py-0.5 rounded border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors shrink-0"
               >
+                <i data-lucide="pencil" class="w-3 h-3"></i>
                 Edit
               </button>
               <button
@@ -127,19 +124,21 @@ export function renderHeader(container, state) {
         <button
           type="button"
           data-action="import-data"
-          title="Import calendars from JSON"
-          class="px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+          title="Import tasks from JSON"
+          class="inline-flex items-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
         >
-          Import
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Import</span>
         </button>
 
         <button
           type="button"
           data-action="export-data"
-          title="Export all calendars as JSON"
-          class="px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+          title="Export all tasks as JSON"
+          class="inline-flex items-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
         >
-          Export
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Export</span>
         </button>
       </div>
     </div>

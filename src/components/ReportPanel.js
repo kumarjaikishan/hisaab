@@ -23,13 +23,22 @@ export function renderReportPanel(container, state) {
     .map((w) => {
       const marked = w.yes + w.no;
       const pct = marked > 0 ? Math.round((w.yes / marked) * 100) : 0;
+      const rateColor =
+        marked === 0
+          ? 'text-zinc-400 dark:text-zinc-500'
+          : pct >= 75
+            ? 'text-emerald-700 dark:text-emerald-400'
+            : pct >= 40
+              ? 'text-amber-600 dark:text-amber-400'
+              : 'text-rose-600 dark:text-rose-400';
+
       return `
         <tr class="border-t border-zinc-100 dark:border-zinc-800/80">
           <td class="py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300">Week ${w.week}</td>
           <td class="py-2 text-xs text-right tabular-nums font-medium text-emerald-700 dark:text-emerald-400">${w.yes}</td>
           <td class="py-2 text-xs text-right tabular-nums font-medium text-rose-700 dark:text-rose-400">${w.no}</td>
           <td class="py-2 text-xs text-right tabular-nums text-zinc-400 dark:text-zinc-500">${w.unmarked}</td>
-          <td class="py-2 text-xs text-right tabular-nums font-medium text-zinc-700 dark:text-zinc-300">${marked > 0 ? `${pct}%` : '—'}</td>
+          <td class="py-2 text-xs text-right tabular-nums font-semibold ${rateColor}">${marked > 0 ? `${pct}%` : '—'}</td>
         </tr>
       `;
     })

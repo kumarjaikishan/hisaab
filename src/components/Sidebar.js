@@ -67,7 +67,7 @@ export function renderSidebar(container, state) {
         <div
           class="group relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-md border transition-colors duration-150 cursor-pointer ${
             isActive
-              ? 'bg-zinc-100 dark:bg-zinc-800/80 border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100'
+              ? 'bg-zinc-100/90 dark:bg-zinc-800/80 border-zinc-300 dark:border-zinc-700 border-l-2 border-l-zinc-900 dark:border-l-zinc-100 text-zinc-900 dark:text-zinc-100'
               : 'bg-transparent border-transparent hover:bg-zinc-50 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-300'
           }"
           data-action="select-calendar"

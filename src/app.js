@@ -63,16 +63,61 @@ function applyTheme(theme) {
   document.documentElement.classList.toggle('dark', theme === 'dark');
 }
 
+let prevRender = null;
+
 function render(state) {
   applyTheme(state.theme);
-  renderSidebar(sidebarRoot, state);
-  renderHeader(headerRoot, state);
-  renderCalendarGrid(calendarRoot, state);
-  renderReportPanel(reportRoot, state);
-  renderCalendarModal(modalRoot, state);
-  renderDayModal(dayModalRoot, state);
-  renderProfileModal(profileModalRoot, state);
-  renderConfirmModal(confirmModalRoot, state);
+
+  // Full-width empty state when no tasks exist
+  const hasActive = Boolean(state.activeCalendar);
+  calendarRoot.classList.toggle('xl:col-span-8', hasActive);
+  calendarRoot.classList.toggle('xl:col-span-12', !hasActive);
+  reportRoot.classList.toggle('hidden', !hasActive);
+
+  const coreChanged =
+    !prevRender ||
+    prevRender.calendars !== state.calendars ||
+    prevRender.activeCalendarId !== state.activeCalendarId ||
+    prevRender.viewYear !== state.viewYear ||
+    prevRender.viewMonthIndex !== state.viewMonthIndex ||
+    prevRender.selectedDateIso !== state.selectedDateIso ||
+    prevRender.theme !== state.theme ||
+    prevRender.profile !== state.profile;
+
+  if (coreChanged) {
+    renderSidebar(sidebarRoot, state);
+    renderHeader(headerRoot, state);
+    renderCalendarGrid(calendarRoot, state);
+    renderReportPanel(reportRoot, state);
+  }
+
+  if (!prevRender || prevRender.modal !== state.modal) {
+    renderCalendarModal(modalRoot, state);
+  }
+  if (!prevRender || prevRender.dayModal !== state.dayModal) {
+    renderDayModal(dayModalRoot, state);
+  }
+  if (!prevRender || prevRender.profileModal !== state.profileModal) {
+    renderProfileModal(profileModalRoot, state);
+  }
+  if (!prevRender || prevRender.confirmModal !== state.confirmModal) {
+    renderConfirmModal(confirmModalRoot, state);
+  }
+
+  prevRender = {
+    calendars: state.calendars,
+    activeCalendarId: state.activeCalendarId,
+    viewYear: state.viewYear,
+    viewMonthIndex: state.viewMonthIndex,
+    selectedDateIso: state.selectedDateIso,
+    theme: state.theme,
+    profile: state.profile,
+    modal: state.modal,
+    dayModal: state.dayModal,
+    profileModal: state.profileModal,
+    confirmModal: state.confirmModal,
+  };
+
   if (window.lucide) {
     window.lucide.createIcons();
   }
