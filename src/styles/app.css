@@ -749,6 +749,13 @@ html.dark .neu-modal {
   opacity: 0.32;
 }
 
+.neu-weekday-chip {
+  background: var(--neu-surface);
+  color: var(--neu-text-secondary);
+  box-shadow: var(--neu-raised-xs);
+  border: 1px solid var(--neu-border-rim);
+}
+
 .neu-cell {
   background: var(--neu-surface);
   box-shadow: var(--neu-tile-shadow);

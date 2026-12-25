@@ -51,7 +51,7 @@ export function renderCalendarGrid(container, state) {
 
   const weekdayHeadersHtml = WEEKDAYS.map(
     (day) => `
-      <div class="py-1.5 text-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider neu-text-muted">
+      <div class="neu-weekday-chip py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider select-none">
         ${day}
       </div>
     `
@@ -128,8 +128,8 @@ export function renderCalendarGrid(container, state) {
 
   container.innerHTML = `
     <div class="neu-card rounded-3xl p-3 sm:p-5 space-y-3 sm:space-y-4">
-      <!-- 7-column Weekday Strip inside a debossed trough -->
-      <div class="neu-inset-xs rounded-xl grid grid-cols-7 px-1 sm:px-2">
+      <!-- 7-column Individually Embossed Weekday Chips -->
+      <div class="grid grid-cols-7 gap-1.5 sm:gap-2.5">
         ${weekdayHeadersHtml}
       </div>
 
