@@ -40,7 +40,7 @@ export function resizeAvatarFile(file, size = 160) {
 }
 
 export function renderProfileModal(container, state) {
-  const { profileModal, profile } = state;
+  const { profileModal, profile, user, syncStatus, syncError } = state;
   if (!profileModal?.open) {
     container.innerHTML = '';
     return;
@@ -49,6 +49,114 @@ export function renderProfileModal(container, state) {
   const nameVal = profile?.name || '';
   const avatarVal = profile?.avatarDataUrl || '';
   const initials = getInitials(nameVal);
+
+  const syncDotClass =
+    syncStatus === 'synced'
+      ? 'neu-sync-synced'
+      : syncStatus === 'syncing'
+        ? 'neu-sync-syncing'
+        : syncStatus === 'error'
+          ? 'neu-sync-error'
+          : syncStatus === 'offline'
+            ? 'neu-sync-offline'
+            : 'neu-sync-local';
+
+  const syncBadgeText =
+    syncStatus === 'synced'
+      ? 'Synced'
+      : syncStatus === 'syncing'
+        ? 'Syncing…'
+        : syncStatus === 'error'
+          ? 'Sync error'
+          : syncStatus === 'offline'
+            ? 'Offline'
+            : 'Local only';
+
+  const googleSvg = `
+    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.58-5.17 3.58-8.83z"/>
+      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.11A12 12 0 0 0 12 24z"/>
+      <path fill="#FBBC05" d="M5.27 14.29a7.18 7.18 0 0 1 0-4.58V6.6H1.26a12 12 0 0 0 0 10.8l4.01-3.11z"/>
+      <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.6 4.58 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.26 6.6l4.01 3.11C6.22 6.86 8.87 4.75 12 4.75z"/>
+    </svg>
+  `;
+
+  const localCount = Array.isArray(state.calendars) ? state.calendars.length : 0;
+
+  const cloudSyncSectionHtml = user
+    ? `
+      <div class="neu-inset-sm rounded-2xl p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="neu-sync-dot ${syncDotClass}"></span>
+              <span class="text-xs font-semibold neu-text-primary">Cloud Sync Active</span>
+            </div>
+            <p class="text-[11px] neu-text-muted truncate mt-1">
+              ${escapeHtml(user.email || user.displayName || 'Google Account')}
+            </p>
+          </div>
+          <span class="neu-badge px-2 py-0.5 rounded-lg text-[10px] font-semibold uppercase tracking-wider shrink-0">
+            ${escapeHtml(syncBadgeText)}
+          </span>
+        </div>
+        ${
+          syncError
+            ? `<p class="text-[11px] neu-text-no leading-relaxed">${escapeHtml(syncError)}</p>`
+            : `<p class="text-[11px] neu-text-muted leading-relaxed">
+                 ${localCount} task${localCount === 1 ? '' : 's'} synced automatically with your account.
+               </p>`
+        }
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            data-action="force-sync"
+            class="neu-btn px-3 py-2 rounded-xl text-xs font-semibold neu-text-primary inline-flex items-center justify-center gap-1.5"
+          >
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            Sync Now
+          </button>
+          <button
+            type="button"
+            data-action="google-sign-out"
+            class="neu-btn-danger px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+          >
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            Sign Out
+          </button>
+        </div>
+      </div>
+    `
+    : `
+      <div class="neu-inset-sm rounded-2xl p-4 space-y-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <i data-lucide="cloud" class="w-4 h-4 neu-text-secondary"></i>
+            <span class="text-xs font-semibold neu-text-primary">Cloud Sync (Firebase)</span>
+          </div>
+          <p class="text-[11px] neu-text-muted mt-1 leading-relaxed">
+            ${
+              localCount > 0
+                ? `You have <strong class="neu-text-primary font-semibold">${localCount} existing task${localCount === 1 ? '' : 's'}</strong> on this device. Sign in with Google to safely back them up and merge them into your account — nothing will be lost.`
+                : 'Sign in with Google to sync all tasks and history automatically across your phone and laptop.'
+            }
+          </p>
+        </div>
+        ${
+          syncError
+            ? `<p class="text-[11px] neu-text-no leading-relaxed">${escapeHtml(syncError)}</p>`
+            : ''
+        }
+        <button
+          type="button"
+          data-action="google-sign-in"
+          class="neu-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold neu-text-primary inline-flex items-center justify-center gap-2.5"
+        >
+          ${googleSvg}
+          <span>${localCount > 0 ? 'Sign In &amp; Sync Existing Data' : 'Continue with Google'}</span>
+        </button>
+      </div>
+    `;
 
   container.innerHTML = `
     <div
@@ -64,10 +172,10 @@ export function renderProfileModal(container, state) {
         <div class="px-6 py-4 neu-divider-b flex items-center justify-between">
           <div>
             <h3 id="profile-modal-title" class="text-sm font-semibold tracking-tight neu-text-primary">
-              Your Profile
+              Profile &amp; Cloud Sync
             </h3>
             <p class="text-[11px] neu-text-muted mt-0.5">
-              Saved locally in your browser
+              ${user ? 'Synced with your Google account' : 'Saved locally until you sign in'}
             </p>
           </div>
           <button
@@ -81,6 +189,8 @@ export function renderProfileModal(container, state) {
         </div>
 
         <form id="profile-form" class="p-6 space-y-5">
+          ${cloudSyncSectionHtml}
+
           <input type="hidden" name="avatarDataUrl" id="profile-avatar-data" value="${escapeHtml(avatarVal)}" />
 
           <!-- Double-bezel Avatar Upload & Preview -->

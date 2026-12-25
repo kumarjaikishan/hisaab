@@ -6,27 +6,28 @@ export function renderHeader(container, state) {
   if (!activeCalendar) {
     container.innerHTML = `
       <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base sm:text-lg font-semibold tracking-tight neu-text-primary">
-            No Task Selected
+        <div class="min-w-0">
+          <h2 class="text-sm sm:text-lg font-semibold tracking-tight neu-text-primary truncate">
+            Your Workspace
           </h2>
-          <p class="text-xs neu-text-muted mt-0.5">
-            Create a task to start tracking daily Yes / No entries.
+          <p class="text-xs neu-text-muted mt-0.5 truncate">
+            Create a task or import a backup to begin
           </p>
         </div>
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
             data-action="import-data"
             title="Import tasks from JSON"
-            class="neu-btn px-3.5 py-2 rounded-xl text-xs font-semibold neu-text-secondary"
+            class="neu-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold neu-text-secondary"
           >
-            Import
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>Import</span>
           </button>
           <button
             type="button"
             data-action="open-create-modal"
-            class="neu-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold"
+            class="hidden sm:inline-flex neu-btn-primary items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold"
           >
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
             Create Task

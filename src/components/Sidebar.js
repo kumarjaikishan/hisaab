@@ -18,11 +18,41 @@ function getInitials(name) {
 }
 
 export function renderSidebar(container, state) {
-  const { calendars, activeCalendar, viewYear, viewMonthIndex, theme, profile } = state;
+  const {
+    calendars,
+    activeCalendar,
+    viewYear,
+    viewMonthIndex,
+    theme,
+    profile,
+    user,
+    syncStatus,
+  } = state;
   const monthLabel = formatShortMonthYear(viewYear, viewMonthIndex);
-  const profileName = profile?.name || '';
-  const profileAvatar = profile?.avatarDataUrl || '';
+  const profileName = profile?.name || user?.displayName || '';
+  const profileAvatar = profile?.avatarDataUrl || user?.photoURL || '';
   const profileInitials = getInitials(profileName);
+
+  const syncDotClass =
+    syncStatus === 'synced'
+      ? 'neu-sync-synced'
+      : syncStatus === 'syncing'
+        ? 'neu-sync-syncing'
+        : syncStatus === 'error'
+          ? 'neu-sync-error'
+          : syncStatus === 'offline'
+            ? 'neu-sync-offline'
+            : 'neu-sync-local';
+
+  const syncSubLabel = user
+    ? syncStatus === 'synced'
+      ? 'Cloud synced'
+      : syncStatus === 'syncing'
+        ? 'Syncing…'
+        : syncStatus === 'error'
+          ? 'Sync error'
+          : 'Offline (cached)'
+    : 'Sign in to sync';
 
   const avatarSmallHtml = profileAvatar
     ? `<img src="${escapeHtml(profileAvatar)}" alt="${escapeHtml(profileName || 'Profile')}" class="w-full h-full object-cover" />`
@@ -149,40 +179,45 @@ export function renderSidebar(container, state) {
       </div>
 
       <div class="flex items-center gap-2">
-        <button
-          type="button"
-          data-action="open-create-modal"
-          class="lg:hidden neu-btn-primary inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium"
-        >
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          New
-        </button>
+        ${
+          calendars.length > 0
+            ? `<button
+                 type="button"
+                 data-action="open-create-modal"
+                 class="lg:hidden neu-btn-primary inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium"
+               >
+                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                   <path d="M12 5v14M5 12h14" />
+                 </svg>
+                 New
+               </button>`
+            : ''
+        }
 
         <button
           type="button"
           data-action="open-profile-modal"
-          title="${escapeHtml(profileName ? `${profileName} — Edit profile` : 'Set up profile')}"
-          class="lg:hidden neu-avatar-frame w-8 h-8 rounded-xl overflow-hidden flex items-center justify-center"
+          title="${escapeHtml(profileName ? `${profileName} — ${syncSubLabel}` : 'Set up profile & cloud sync')}"
+          class="lg:hidden relative neu-avatar-frame w-8 h-8 rounded-xl flex items-center justify-center"
         >
           <span class="neu-avatar-inner w-full h-full rounded-[10px] overflow-hidden flex items-center justify-center">
             ${avatarSmallHtml}
           </span>
+          <span class="neu-sync-dot ${syncDotClass} absolute -bottom-0.5 -right-0.5"></span>
         </button>
 
         ${themeToggleHtml}
       </div>
     </div>
 
-    <!-- Mobile Horizontal Calendar Switcher -->
-    <div class="lg:hidden flex items-center gap-2.5 overflow-x-auto no-scrollbar px-3.5 pt-2 pb-3.5">
-      ${
-        calendars.length > 0
-          ? mobilePillsHtml
-          : `<span class="text-xs neu-text-muted py-1">No tasks yet — tap New to create one</span>`
-      }
-    </div>
+    <!-- Mobile Horizontal Calendar Switcher (hidden when empty) -->
+    ${
+      calendars.length > 0
+        ? `<div class="lg:hidden flex items-center gap-2.5 overflow-x-auto no-scrollbar px-3.5 pt-2 pb-3.5">
+             ${mobilePillsHtml}
+           </div>`
+        : ''
+    }
 
     <!-- Desktop Vertical Task List (Scrollable middle region with shadow clearance) -->
     <div class="hidden lg:flex lg:flex-col lg:flex-1 lg:min-h-0 px-3 pt-4 pb-2 gap-2.5">
@@ -238,8 +273,9 @@ export function renderSidebar(container, state) {
             <div class="text-xs font-semibold neu-text-primary truncate">
               ${escapeHtml(profileName || 'Set up profile')}
             </div>
-            <div class="text-[11px] neu-text-muted truncate">
-              ${profileName ? 'Local profile' : 'Add name & photo'}
+            <div class="flex items-center gap-1.5 text-[11px] neu-text-muted truncate mt-0.5">
+              <span class="neu-sync-dot ${syncDotClass}"></span>
+              <span class="truncate">${escapeHtml(syncSubLabel)}</span>
             </div>
           </div>
         </div>

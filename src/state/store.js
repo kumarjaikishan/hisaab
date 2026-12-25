@@ -71,6 +71,14 @@ function loadTheme() {
   }
 }
 
+function sanitizeAvatarUrl(url) {
+  if (typeof url !== 'string') return '';
+  if (url.startsWith('data:image/') || url.startsWith('https://')) {
+    return url;
+  }
+  return '';
+}
+
 function loadProfile() {
   try {
     const raw = localStorage.getItem(PROFILE_KEY);
@@ -78,10 +86,7 @@ function loadProfile() {
     const parsed = JSON.parse(raw);
     return {
       name: typeof parsed?.name === 'string' ? parsed.name.trim() : '',
-      avatarDataUrl:
-        typeof parsed?.avatarDataUrl === 'string' && parsed.avatarDataUrl.startsWith('data:image/')
-          ? parsed.avatarDataUrl
-          : '',
+      avatarDataUrl: sanitizeAvatarUrl(parsed?.avatarDataUrl),
     };
   } catch {
     return { name: '', avatarDataUrl: '' };
@@ -99,6 +104,10 @@ const state = {
   selectedDateIso: today.iso,
   theme: loadTheme(),
   profile: loadProfile(),
+  user: null,
+  authReady: false,
+  syncStatus: 'local', // 'local' | 'syncing' | 'synced' | 'offline' | 'error'
+  syncError: null,
   modal: {
     open: false,
     mode: 'create', // 'create' | 'edit'
@@ -123,15 +132,50 @@ const state = {
 
 const listeners = new Set();
 
-function persistCalendars() {
+let firebaseModule = null;
+let unsubscribeRemote = null;
+let cloudSaveTimer = null;
+let isApplyingRemote = false;
+
+function scheduleCloudSave() {
+  if (isApplyingRemote || !state.user || !firebaseModule) return;
+
+  if (state.syncStatus !== 'syncing') {
+    state.syncStatus = 'syncing';
+    state.syncError = null;
+    notify();
+  }
+
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(async () => {
+    if (!state.user || !firebaseModule) return;
+    try {
+      await firebaseModule.saveUserData(state.user.uid, {
+        calendars: state.calendars,
+        activeCalendarId: state.activeCalendarId,
+        profile: state.profile,
+      });
+      state.syncStatus = navigator.onLine ? 'synced' : 'offline';
+      state.syncError = null;
+      notify();
+    } catch (err) {
+      state.syncStatus = navigator.onLine ? 'error' : 'offline';
+      state.syncError = firebaseModule.formatAuthError(err);
+      notify();
+    }
+  }, 350);
+}
+
+function persistCalendars({ sync = true } = {}) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.calendars));
   } catch {
     // Ignore quota errors gracefully
   }
+  if (sync) scheduleCloudSave();
 }
 
-function persistActiveCalendarId() {
+function persistActiveCalendarId({ sync = true } = {}) {
   try {
     if (state.activeCalendarId) {
       localStorage.setItem(ACTIVE_CALENDAR_KEY, state.activeCalendarId);
@@ -140,6 +184,15 @@ function persistActiveCalendarId() {
     }
   } catch {
     // Ignore storage errors gracefully
+  }
+  if (sync) scheduleCloudSave();
+}
+
+function persistProfileLocal() {
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(state.profile));
+  } catch {
+    // Ignore storage quota errors
   }
 }
 
@@ -374,14 +427,13 @@ export function updateProfile({ name, avatarDataUrl }) {
   state.profile = {
     name: typeof name === 'string' ? name.trim() : state.profile.name,
     avatarDataUrl:
-      typeof avatarDataUrl === 'string' ? avatarDataUrl : state.profile.avatarDataUrl,
+      typeof avatarDataUrl === 'string'
+        ? sanitizeAvatarUrl(avatarDataUrl)
+        : state.profile.avatarDataUrl,
   };
-  try {
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(state.profile));
-  } catch {
-    // Ignore storage quota errors
-  }
+  persistProfileLocal();
   state.profileModal = { open: false };
+  scheduleCloudSave();
   notify();
 }
 
@@ -422,23 +474,246 @@ export function importAllData(jsonText) {
     if (parsed && !Array.isArray(parsed) && parsed.profile && typeof parsed.profile === 'object') {
       state.profile = {
         name: typeof parsed.profile.name === 'string' ? parsed.profile.name.trim() : '',
-        avatarDataUrl:
-          typeof parsed.profile.avatarDataUrl === 'string' &&
-          parsed.profile.avatarDataUrl.startsWith('data:image/')
-            ? parsed.profile.avatarDataUrl
-            : '',
+        avatarDataUrl: sanitizeAvatarUrl(parsed.profile.avatarDataUrl),
       };
-      try {
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(state.profile));
-      } catch {
-        // ignore
-      }
+      persistProfileLocal();
     }
 
+    scheduleCloudSave();
     notify();
     return true;
   } catch {
     return false;
+  }
+}
+
+function mergeCalendars(localList, remoteList) {
+  const merged = remoteList.map((c) => ({ ...c, entries: { ...(c.entries || {}) } }));
+  let changed = false;
+
+  for (const localCal of localList) {
+    const byId = merged.find((c) => c.id === localCal.id);
+    const byName =
+      !byId &&
+      merged.find((c) => c.name.trim().toLowerCase() === localCal.name.trim().toLowerCase());
+    const target = byId || byName;
+
+    if (!target) {
+      merged.push({ ...localCal, entries: { ...(localCal.entries || {}) } });
+      changed = true;
+      continue;
+    }
+
+    const localEntries = localCal.entries || {};
+    for (const [dateIso, status] of Object.entries(localEntries)) {
+      if ((status === 'yes' || status === 'no') && !target.entries[dateIso]) {
+        target.entries[dateIso] = status;
+        changed = true;
+      }
+    }
+  }
+
+  return { merged, changed };
+}
+
+export async function syncNow() {
+  if (!state.user || !firebaseModule) {
+    return { ok: false, error: 'Sign in with Google first to sync' };
+  }
+  clearTimeout(cloudSaveTimer);
+  state.syncStatus = 'syncing';
+  state.syncError = null;
+  notify();
+  try {
+    await firebaseModule.saveUserData(state.user.uid, {
+      calendars: state.calendars,
+      activeCalendarId: state.activeCalendarId,
+      profile: state.profile,
+    });
+    state.syncStatus = navigator.onLine ? 'synced' : 'offline';
+    state.syncError = null;
+    notify();
+    return { ok: true, count: state.calendars.length };
+  } catch (err) {
+    const message = firebaseModule.formatAuthError(err);
+    state.syncStatus = navigator.onLine ? 'error' : 'offline';
+    state.syncError = message;
+    notify();
+    return { ok: false, error: message };
+  }
+}
+
+export async function initCloudSync() {
+  if (typeof window === 'undefined') return;
+  try {
+    firebaseModule = await import('./firebase.js');
+  } catch (err) {
+    state.authReady = true;
+    state.syncStatus = 'offline';
+    state.syncError = 'Could not load Firebase SDK';
+    notify();
+    return;
+  }
+
+  window.addEventListener('online', () => {
+    if (state.user && state.syncStatus === 'offline') {
+      scheduleCloudSave();
+    }
+  });
+
+  window.addEventListener('offline', () => {
+    if (state.user) {
+      state.syncStatus = 'offline';
+      notify();
+    }
+  });
+
+  firebaseModule.watchAuthState((firebaseUser) => {
+    if (unsubscribeRemote) {
+      unsubscribeRemote();
+      unsubscribeRemote = null;
+    }
+    clearTimeout(cloudSaveTimer);
+
+    state.authReady = true;
+
+    if (!firebaseUser) {
+      state.user = null;
+      state.syncStatus = 'local';
+      state.syncError = null;
+      notify();
+      return;
+    }
+
+    state.user = {
+      uid: firebaseUser.uid,
+      displayName: firebaseUser.displayName || '',
+      email: firebaseUser.email || '',
+      photoURL: firebaseUser.photoURL || '',
+    };
+    state.syncStatus = 'syncing';
+    state.syncError = null;
+
+    // Seed local profile from Google account if currently blank
+    let profileSeeded = false;
+    if (!state.profile.name && firebaseUser.displayName) {
+      state.profile = { ...state.profile, name: firebaseUser.displayName.trim() };
+      profileSeeded = true;
+    }
+    if (!state.profile.avatarDataUrl && firebaseUser.photoURL) {
+      state.profile = { ...state.profile, avatarDataUrl: sanitizeAvatarUrl(firebaseUser.photoURL) };
+      profileSeeded = true;
+    }
+    if (profileSeeded) {
+      persistProfileLocal();
+    }
+
+    notify();
+
+    unsubscribeRemote = firebaseModule.subscribeUserData(
+      firebaseUser.uid,
+      ({ exists, data, fromCache }) => {
+        if (!exists) {
+          // First time signing in — push any existing local data up to Firestore
+          if (state.calendars.length > 0 || state.profile.name || state.profile.avatarDataUrl) {
+            scheduleCloudSave();
+          } else {
+            state.syncStatus = fromCache ? 'offline' : 'synced';
+            state.syncError = null;
+            notify();
+          }
+          return;
+        }
+
+        const remoteCalendars = sanitizeCalendars(data?.calendars);
+        const hasLocalBeforeMerge = state.calendars.length > 0;
+
+        // If cloud doc is empty but this device already has local calendars, upload them
+        if (remoteCalendars.length === 0 && hasLocalBeforeMerge && !fromCache) {
+          scheduleCloudSave();
+          return;
+        }
+
+        // Non-destructive merge so existing local tasks/marks are never overwritten on sign-in
+        const { merged, changed } = mergeCalendars(state.calendars, remoteCalendars);
+
+        isApplyingRemote = true;
+        try {
+          state.calendars = merged;
+
+          const remoteActiveId = data?.activeCalendarId;
+          if (remoteActiveId && merged.some((c) => c.id === remoteActiveId)) {
+            state.activeCalendarId = remoteActiveId;
+          } else if (!merged.some((c) => c.id === state.activeCalendarId)) {
+            state.activeCalendarId = merged[0]?.id || null;
+          }
+
+          if (data?.profile && typeof data.profile === 'object') {
+            const remoteName = typeof data.profile.name === 'string' ? data.profile.name.trim() : '';
+            const remoteAvatar = sanitizeAvatarUrl(data.profile.avatarDataUrl);
+            if (remoteName || remoteAvatar) {
+              state.profile = {
+                name: state.profile.name || remoteName,
+                avatarDataUrl: state.profile.avatarDataUrl || remoteAvatar,
+              };
+              persistProfileLocal();
+            }
+          }
+
+          persistCalendars({ sync: false });
+          persistActiveCalendarId({ sync: false });
+          state.syncStatus = fromCache ? 'offline' : 'synced';
+          state.syncError = null;
+          notify();
+        } finally {
+          isApplyingRemote = false;
+        }
+
+        // If local device contributed new tasks or unmarked dates, push the merged result up
+        if (changed && !fromCache) {
+          scheduleCloudSave();
+        }
+      },
+      (err) => {
+        state.syncStatus = navigator.onLine ? 'error' : 'offline';
+        state.syncError = firebaseModule.formatAuthError(err);
+        notify();
+      }
+    );
+  });
+}
+
+export async function signInWithGoogle() {
+  if (!firebaseModule) {
+    firebaseModule = await import('./firebase.js');
+  }
+  try {
+    state.syncStatus = 'syncing';
+    state.syncError = null;
+    notify();
+    const user = await firebaseModule.signInWithGooglePopup();
+    return { ok: true, user };
+  } catch (err) {
+    const message = firebaseModule.formatAuthError(err);
+    state.syncStatus = state.user ? 'error' : 'local';
+    state.syncError = message === 'Sign-in cancelled' ? null : message;
+    notify();
+    return { ok: false, error: message };
+  }
+}
+
+export async function signOutAccount() {
+  if (!firebaseModule) return { ok: true };
+  try {
+    clearTimeout(cloudSaveTimer);
+    if (unsubscribeRemote) {
+      unsubscribeRemote();
+      unsubscribeRemote = null;
+    }
+    await firebaseModule.signOutFromFirebase();
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: firebaseModule.formatAuthError(err) };
   }
 }
 

@@ -10,6 +10,7 @@ import {
   getState,
   goToToday,
   importAllData,
+  initCloudSync,
   navigateMonth,
   openConfirmModal,
   openDayModal,
@@ -18,7 +19,10 @@ import {
   selectDate,
   setActiveCalendar,
   setDayStatus,
+  signInWithGoogle,
+  signOutAccount,
   subscribe,
+  syncNow,
   toggleTheme,
   updateCalendar,
   updateProfile,
@@ -82,7 +86,9 @@ function render(state) {
     prevRender.viewMonthIndex !== state.viewMonthIndex ||
     prevRender.selectedDateIso !== state.selectedDateIso ||
     prevRender.theme !== state.theme ||
-    prevRender.profile !== state.profile;
+    prevRender.profile !== state.profile ||
+    prevRender.user !== state.user ||
+    prevRender.syncStatus !== state.syncStatus;
 
   if (coreChanged) {
     renderSidebar(sidebarRoot, state);
@@ -97,7 +103,13 @@ function render(state) {
   if (!prevRender || prevRender.dayModal !== state.dayModal) {
     renderDayModal(dayModalRoot, state);
   }
-  if (!prevRender || prevRender.profileModal !== state.profileModal) {
+  if (
+    !prevRender ||
+    prevRender.profileModal !== state.profileModal ||
+    prevRender.user !== state.user ||
+    prevRender.syncStatus !== state.syncStatus ||
+    prevRender.syncError !== state.syncError
+  ) {
     renderProfileModal(profileModalRoot, state);
   }
   if (!prevRender || prevRender.confirmModal !== state.confirmModal) {
@@ -112,6 +124,9 @@ function render(state) {
     selectedDateIso: state.selectedDateIso,
     theme: state.theme,
     profile: state.profile,
+    user: state.user,
+    syncStatus: state.syncStatus,
+    syncError: state.syncError,
     modal: state.modal,
     dayModal: state.dayModal,
     profileModal: state.profileModal,
@@ -255,6 +270,41 @@ document.addEventListener('click', (e) => {
     }
     case 'open-profile-modal': {
       openProfileModal();
+      break;
+    }
+    case 'force-sync': {
+      syncNow().then((res) => {
+        if (res.ok) {
+          showToast(`Synced ${res.count} task${res.count === 1 ? '' : 's'} to cloud`);
+        } else if (res.error) {
+          showToast(res.error);
+        }
+      });
+      break;
+    }
+    case 'google-sign-in': {
+      const localCount = getState().calendars.length;
+      signInWithGoogle().then((res) => {
+        if (res.ok) {
+          showToast(
+            localCount > 0
+              ? `Signed in — syncing your ${localCount} existing task${localCount === 1 ? '' : 's'}`
+              : `Signed in as ${res.user?.email || 'Google user'}`
+          );
+        } else if (res.error && res.error !== 'Sign-in cancelled') {
+          showToast(res.error);
+        }
+      });
+      break;
+    }
+    case 'google-sign-out': {
+      signOutAccount().then((res) => {
+        if (res.ok) {
+          showToast('Signed out — local copy kept');
+        } else if (res.error) {
+          showToast(res.error);
+        }
+      });
       break;
     }
     case 'close-profile-modal': {
@@ -434,3 +484,4 @@ document.addEventListener('keydown', (e) => {
 // Subscribe & Initial Render
 subscribe(render);
 render(getState());
+initCloudSync();

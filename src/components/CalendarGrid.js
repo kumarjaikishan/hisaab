@@ -5,7 +5,7 @@ export function renderCalendarGrid(container, state) {
   const { activeCalendar, viewYear, viewMonthIndex, selectedDateIso } = state;
   if (!activeCalendar) {
     container.innerHTML = `
-      <div class="neu-card rounded-3xl p-8 sm:p-14 text-center">
+      <div class="neu-card rounded-3xl p-7 sm:p-14 text-center">
         <div class="neu-inset-sm mx-auto w-14 h-14 rounded-2xl flex items-center justify-center neu-text-secondary mb-5">
           <i data-lucide="calendar-plus" class="w-6 h-6"></i>
         </div>
@@ -13,16 +13,30 @@ export function renderCalendarGrid(container, state) {
           Create your first task
         </h3>
         <p class="text-xs sm:text-sm neu-text-muted max-w-md mx-auto mt-2 leading-relaxed">
-          Start tracking anything daily — Milk delivery, Daily work, Gym, Reading, or any custom habit — with tactile Yes/No check-ins and live monthly reports.
+          Track anything daily — Milk delivery, Daily work, Gym, Reading, or any habit — with tactile Yes/No check-ins and live monthly reports.
         </p>
-        <button
-          type="button"
-          data-action="open-create-modal"
-          class="neu-btn-primary mt-6 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-semibold"
-        >
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          Create New Task
-        </button>
+        <div class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 max-w-xs sm:max-w-none mx-auto">
+          <button
+            type="button"
+            data-action="open-create-modal"
+            class="neu-btn-primary inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-semibold"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Create New Task
+          </button>
+          ${
+            !state.user
+              ? `<button
+                   type="button"
+                   data-action="open-profile-modal"
+                   class="neu-btn inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold neu-text-secondary"
+                 >
+                   <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+                   Sign in to Restore
+                 </button>`
+              : ''
+          }
+        </div>
       </div>
     `;
     return;
