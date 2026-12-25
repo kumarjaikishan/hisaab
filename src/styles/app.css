@@ -353,10 +353,19 @@ body.neu-body {
 .neu-modal {
   background: var(--neu-surface);
   box-shadow:
-    16px 16px 38px var(--neu-shadow-dark-strong),
-    -12px -12px 28px var(--neu-shadow-light-soft),
-    inset 1px 1px 1px var(--neu-bevel-top);
+    0 24px 56px rgba(18, 25, 38, 0.28),
+    0 6px 18px rgba(18, 25, 38, 0.14),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.8),
+    inset -1px -1px 2px rgba(154, 170, 193, 0.3);
   border: 1px solid var(--neu-border-rim);
+}
+
+html.dark .neu-modal {
+  box-shadow:
+    0 26px 64px rgba(0, 0, 0, 0.62),
+    0 8px 20px rgba(0, 0, 0, 0.36),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.08),
+    inset -1px -1px 2px rgba(0, 0, 0, 0.35);
 }
 
 .neu-backdrop {
