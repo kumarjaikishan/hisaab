@@ -46,41 +46,51 @@ export function renderHeader(container, state) {
   container.innerHTML = `
     <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
       <!-- Top/Left: Active Calendar Title & Quick Actions -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between lg:justify-start gap-2.5 sm:gap-4 min-w-0">
-        <div class="flex items-start justify-between gap-2 min-w-0">
-          <div class="min-w-0">
-            <div class="flex items-center flex-wrap gap-2">
-              <h2 class="text-base sm:text-lg font-semibold tracking-tight neu-text-primary truncate">
-                ${escapeHtml(activeCalendar.name)}
-              </h2>
-              <button
-                type="button"
-                data-action="edit-calendar"
-                data-id="${escapeHtml(activeCalendar.id)}"
-                title="Edit task"
-                class="neu-btn inline-flex items-center gap-1 text-[11px] font-semibold neu-text-secondary px-2.5 py-1 rounded-lg shrink-0"
-              >
-                <i data-lucide="pencil" class="w-3 h-3"></i>
-                Edit
-              </button>
-              <button
-                type="button"
-                data-action="delete-calendar"
-                data-id="${escapeHtml(activeCalendar.id)}"
-                title="Delete this calendar"
-                class="neu-btn-danger inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg shrink-0"
-              >
-                <i data-lucide="trash-2" class="w-3 h-3"></i>
-                Delete
-              </button>
-            </div>
-            ${
-              activeCalendar.description
-                ? `<p class="text-xs neu-text-muted truncate mt-1">${escapeHtml(activeCalendar.description)}</p>`
-                : `<p class="text-xs neu-text-muted mt-1">Tap any date tile to mark or clear</p>`
-            }
+      <div class="flex items-start justify-between gap-3 min-w-0">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 min-w-0">
+            <h2 class="text-base sm:text-lg font-semibold tracking-tight neu-text-primary truncate">
+              ${escapeHtml(activeCalendar.name)}
+            </h2>
+            <button
+              type="button"
+              data-action="edit-calendar"
+              data-id="${escapeHtml(activeCalendar.id)}"
+              title="Edit task"
+              class="hidden sm:inline-flex neu-btn items-center gap-1 text-[11px] font-semibold neu-text-secondary px-2.5 py-1 rounded-lg shrink-0"
+            >
+              <i data-lucide="pencil" class="w-3 h-3"></i>
+              Edit
+            </button>
+            <button
+              type="button"
+              data-action="delete-calendar"
+              data-id="${escapeHtml(activeCalendar.id)}"
+              title="Delete this calendar"
+              class="hidden sm:inline-flex neu-btn-danger items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg shrink-0"
+            >
+              <i data-lucide="trash-2" class="w-3 h-3"></i>
+              Delete
+            </button>
           </div>
+          ${
+            activeCalendar.description
+              ? `<p class="text-xs neu-text-muted truncate mt-0.5">${escapeHtml(activeCalendar.description)}</p>`
+              : `<p class="hidden sm:block text-xs neu-text-muted mt-0.5">Tap any date tile to mark or clear</p>`
+          }
         </div>
+
+        <!-- Mobile: single clean Edit button (Delete lives safely inside Edit Task modal) -->
+        <button
+          type="button"
+          data-action="edit-calendar"
+          data-id="${escapeHtml(activeCalendar.id)}"
+          aria-label="Edit or delete task"
+          title="Edit or delete task"
+          class="sm:hidden neu-btn p-2 rounded-xl neu-text-secondary shrink-0"
+        >
+          <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+        </button>
       </div>
 
       <!-- Bottom/Right: Hardware-Style Month Stepper & Actions -->

@@ -45,7 +45,7 @@ export function renderConfirmModal(container, state) {
             data-action="confirm-modal-proceed"
             class="neu-btn-danger-solid inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold"
           >
-            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <i data-lucide="${confirmModal.actionType === 'delete-calendar' ? 'trash-2' : 'rotate-ccw'}" class="w-3.5 h-3.5"></i>
             ${escapeHtml(confirmModal.confirmLabel || 'Confirm')}
           </button>
         </div>

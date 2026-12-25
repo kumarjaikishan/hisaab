@@ -172,12 +172,19 @@ document.addEventListener('click', (e) => {
     case 'delete-calendar': {
       e.stopPropagation();
       const id = actionEl.dataset.id;
-      const ok = deleteCalendar(id);
-      if (ok) {
-        closeModal();
-        closeDayModal();
-        showToast('Calendar deleted');
-      }
+      const target = getState().calendars.find((c) => c.id === id);
+      if (!target) break;
+      const entryCount = Object.keys(target.entries || {}).length;
+      openConfirmModal({
+        title: `Delete "${target.name}"?`,
+        message:
+          entryCount > 0
+            ? `This task and its ${entryCount} recorded ${entryCount === 1 ? 'entry' : 'entries'} will be permanently removed. This cannot be undone.`
+            : 'This task will be permanently removed. This cannot be undone.',
+        confirmLabel: 'Delete Task',
+        actionType: 'delete-calendar',
+        payload: { id, name: target.name },
+      });
       break;
     }
     case 'prev-month': {
@@ -222,6 +229,15 @@ document.addEventListener('click', (e) => {
         const removed = clearMonthEntries(viewYear, viewMonthIndex);
         closeConfirmModal();
         showToast(removed > 0 ? `Cleared ${removed} marks in ${label}` : `No marks in ${label}`);
+      } else if (confirmModal.actionType === 'delete-calendar' && confirmModal.payload) {
+        const { id, name } = confirmModal.payload;
+        const ok = deleteCalendar(id);
+        closeConfirmModal();
+        if (ok) {
+          closeModal();
+          closeDayModal();
+          showToast(`Deleted "${name}"`);
+        }
       } else {
         closeConfirmModal();
       }
