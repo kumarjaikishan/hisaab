@@ -42,6 +42,8 @@ export function formatAuthError(error) {
       return 'Sign-in cancelled';
     case 'auth/popup-blocked':
       return 'Popup blocked — please allow popups for this site';
+    case 'auth/configuration-not-found':
+      return 'Authentication is not initialized yet — click Get started in Firebase Console → Security → Authentication and enable Google';
     case 'auth/operation-not-allowed':
       return 'Enable Google Sign-In in Firebase Console → Security → Authentication';
     case 'auth/unauthorized-domain':
