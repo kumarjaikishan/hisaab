@@ -201,14 +201,17 @@ export function setDayStatus(iso, status, { toggleOff = true } = {}) {
   const cal = state.calendars.find((c) => c.id === state.activeCalendarId);
   if (!cal) return;
 
-  if (!cal.entries) cal.entries = {};
+  const nextEntries = { ...(cal.entries || {}) };
 
-  if (status === null || (toggleOff && cal.entries[iso] === status)) {
-    delete cal.entries[iso];
+  if (status === null || (toggleOff && nextEntries[iso] === status)) {
+    delete nextEntries[iso];
   } else {
-    cal.entries[iso] = status;
+    nextEntries[iso] = status;
   }
 
+  state.calendars = state.calendars.map((c) =>
+    c.id === cal.id ? { ...c, entries: nextEntries } : c
+  );
   state.selectedDateIso = iso;
   persistCalendars();
   notify();
@@ -234,16 +237,20 @@ export function clearMonthEntries(year, monthIndex) {
   if (!cal || !cal.entries) return 0;
 
   const prefix = `${year}-${String(monthIndex + 1).padStart(2, '0')}-`;
+  const nextEntries = { ...cal.entries };
   let removed = 0;
 
-  for (const key of Object.keys(cal.entries)) {
+  for (const key of Object.keys(nextEntries)) {
     if (key.startsWith(prefix)) {
-      delete cal.entries[key];
+      delete nextEntries[key];
       removed += 1;
     }
   }
 
   if (removed > 0) {
+    state.calendars = state.calendars.map((c) =>
+      c.id === cal.id ? { ...c, entries: nextEntries } : c
+    );
     persistCalendars();
     notify();
   }

@@ -1,18 +1,866 @@
 @layer base {
   html {
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-color: var(--neu-bg);
+    color: var(--neu-text-primary);
   }
 }
 
-/* Tabular numbers for aligned dates, counts, and percentages */
+/* ==========================================================================
+   NEUMORPHISM (SOFT UI) DESIGN TOKENS — LIGHT & DARK
+   Single top-left light source (145°), opposing light highlight & dark shadow
+   ========================================================================== */
+
+:root {
+  --neu-bg: #e0e5ec;
+  --neu-bg-flat: #e0e5ec;
+  --neu-surface: linear-gradient(145deg, #eaeef4, #d3dae4);
+  --neu-surface-soft: linear-gradient(145deg, #e5eaf1, #d8dee7);
+  --neu-surface-hover: linear-gradient(145deg, #f0f4f9, #d9e0e9);
+  --neu-surface-inset: linear-gradient(145deg, #cfd6e0, #edf1f6);
+  --neu-surface-inset-soft: #d9dfe8;
+
+  --neu-shadow-dark: rgba(163, 177, 198, 0.66);
+  --neu-shadow-dark-strong: rgba(146, 162, 185, 0.78);
+  --neu-shadow-light: rgba(255, 255, 255, 0.92);
+  --neu-shadow-light-soft: rgba(255, 255, 255, 0.72);
+
+  --neu-bevel-top: rgba(255, 255, 255, 0.62);
+  --neu-bevel-bottom: rgba(163, 177, 198, 0.24);
+  --neu-border-rim: rgba(255, 255, 255, 0.42);
+
+  --neu-divider-dark: rgba(154, 168, 190, 0.42);
+  --neu-divider-light: rgba(255, 255, 255, 0.85);
+
+  --neu-text-primary: #1f2735;
+  --neu-text-secondary: #4a586e;
+  --neu-text-muted: #66758c;
+
+  /* Extruded shadow scales */
+  --neu-raised-lg:
+    10px 10px 22px var(--neu-shadow-dark),
+    -10px -10px 22px var(--neu-shadow-light),
+    inset 1px 1px 1px var(--neu-bevel-top);
+
+  --neu-raised-md:
+    6px 6px 14px var(--neu-shadow-dark),
+    -6px -6px 14px var(--neu-shadow-light),
+    inset 1px 1px 0 var(--neu-bevel-top);
+
+  --neu-raised-sm:
+    4px 4px 8px var(--neu-shadow-dark),
+    -4px -4px 8px var(--neu-shadow-light),
+    inset 1px 1px 0 var(--neu-bevel-top);
+
+  --neu-raised-xs:
+    2.5px 2.5px 5px var(--neu-shadow-dark),
+    -2.5px -2.5px 5px var(--neu-shadow-light),
+    inset 0.5px 0.5px 0 var(--neu-bevel-top);
+
+  --neu-tile-shadow:
+    3px 3px 7px rgba(163, 177, 198, 0.55),
+    -3px -3px 7px rgba(255, 255, 255, 0.86),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.55);
+
+  --neu-tile-shadow-hover:
+    5px 5px 11px rgba(154, 170, 193, 0.65),
+    -5px -5px 11px rgba(255, 255, 255, 0.96),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.72);
+
+  /* Debossed / Inset shadow scales */
+  --neu-inset-md:
+    inset 5px 5px 10px var(--neu-shadow-dark),
+    inset -5px -5px 10px var(--neu-shadow-light);
+
+  --neu-inset-sm:
+    inset 3px 3px 6px var(--neu-shadow-dark),
+    inset -3px -3px 6px var(--neu-shadow-light);
+
+  --neu-inset-xs:
+    inset 2px 2px 4px var(--neu-shadow-dark),
+    inset -2px -2px 4px var(--neu-shadow-light);
+
+  --neu-sidebar-shadow:
+    7px 0 18px rgba(163, 177, 198, 0.42),
+    inset -1px 0 0 rgba(255, 255, 255, 0.55);
+
+  --neu-topbar-shadow:
+    0 6px 16px rgba(163, 177, 198, 0.36),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+
+  /* Primary molded accent (deep slate in light mode) */
+  --neu-accent-bg: linear-gradient(145deg, #323c4e, #1b222e);
+  --neu-accent-bg-hover: linear-gradient(145deg, #3c485d, #222b3a);
+  --neu-accent-fg: #f5f7fb;
+  --neu-accent-shadow:
+    4px 4px 10px rgba(114, 128, 150, 0.55),
+    -3px -3px 8px rgba(255, 255, 255, 0.8),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.18);
+  --neu-accent-shadow-pressed:
+    inset 3px 3px 6px rgba(8, 12, 18, 0.65),
+    inset -2px -2px 5px rgba(90, 106, 130, 0.3);
+
+  /* Semantic Emerald (Yes) */
+  --neu-yes-text: #047857;
+  --neu-yes-cell-bg: linear-gradient(145deg, #dff0e8, #cbe2d7);
+  --neu-yes-cell-hover: linear-gradient(145deg, #e7f5ee, #d2e8dd);
+  --neu-yes-cell-shadow:
+    3px 3px 7px rgba(88, 146, 120, 0.32),
+    -3px -3px 7px rgba(250, 255, 252, 0.9),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.6);
+  --neu-yes-badge-bg: linear-gradient(145deg, #18c58b, #059669);
+  --neu-yes-badge-shadow:
+    3px 3px 8px rgba(5, 130, 92, 0.38),
+    -2px -2px 6px rgba(255, 255, 255, 0.72),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.42);
+  --neu-yes-well-bg: linear-gradient(145deg, #d6eae0, #ebf6f1);
+
+  /* Semantic Rose (No) */
+  --neu-no-text: #be123c;
+  --neu-no-cell-bg: linear-gradient(145deg, #f3e2e6, #e5cbd1);
+  --neu-no-cell-hover: linear-gradient(145deg, #f7eaed, #ebd3d9);
+  --neu-no-cell-shadow:
+    3px 3px 7px rgba(164, 98, 114, 0.3),
+    -3px -3px 7px rgba(255, 248, 250, 0.9),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.6);
+  --neu-no-badge-bg: linear-gradient(145deg, #f55b76, #d91c42);
+  --neu-no-badge-shadow:
+    3px 3px 8px rgba(190, 24, 60, 0.36),
+    -2px -2px 6px rgba(255, 255, 255, 0.72),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.4);
+  --neu-no-well-bg: linear-gradient(145deg, #ebd6db, #f8edf0);
+
+  /* Semantic Amber */
+  --neu-amber-text: #b45309;
+
+  /* Today & Focus */
+  --neu-today-ring: #283242;
+  --neu-focus-ring: #334155;
+  --neu-backdrop: rgba(31, 39, 53, 0.36);
+  --neu-empty-dot: rgba(128, 143, 165, 0.42);
+  --neu-empty-dot-hover: rgba(88, 102, 124, 0.7);
+  --neu-unmarked-bar: #b8c3d4;
+
+  /* Danger soft button */
+  --neu-danger-text: #be123c;
+  --neu-danger-hover-bg: linear-gradient(145deg, #f6e4e8, #e9cfd5);
+}
+
+html.dark {
+  --neu-bg: #262a30;
+  --neu-bg-flat: #262a30;
+  --neu-surface: linear-gradient(145deg, #2d323a, #21252b);
+  --neu-surface-soft: linear-gradient(145deg, #2a2f36, #22262c);
+  --neu-surface-hover: linear-gradient(145deg, #333942, #262a31);
+  --neu-surface-inset: linear-gradient(145deg, #1d2025, #2b3038);
+  --neu-surface-inset-soft: #202429;
+
+  --neu-shadow-dark: rgba(13, 15, 19, 0.76);
+  --neu-shadow-dark-strong: rgba(9, 10, 14, 0.88);
+  --neu-shadow-light: rgba(63, 70, 82, 0.46);
+  --neu-shadow-light-soft: rgba(63, 70, 82, 0.3);
+
+  --neu-bevel-top: rgba(255, 255, 255, 0.065);
+  --neu-bevel-bottom: rgba(0, 0, 0, 0.32);
+  --neu-border-rim: rgba(255, 255, 255, 0.05);
+
+  --neu-divider-dark: rgba(10, 12, 16, 0.72);
+  --neu-divider-light: rgba(255, 255, 255, 0.06);
+
+  --neu-text-primary: #e6ebf3;
+  --neu-text-secondary: #a1adbf;
+  --neu-text-muted: #7f8ca0;
+
+  --neu-raised-lg:
+    10px 10px 24px var(--neu-shadow-dark),
+    -8px -8px 20px var(--neu-shadow-light),
+    inset 1px 1px 1px var(--neu-bevel-top);
+
+  --neu-raised-md:
+    6px 6px 14px var(--neu-shadow-dark),
+    -5px -5px 12px var(--neu-shadow-light),
+    inset 1px 1px 0 var(--neu-bevel-top);
+
+  --neu-raised-sm:
+    4px 4px 9px var(--neu-shadow-dark),
+    -3px -3px 8px var(--neu-shadow-light),
+    inset 1px 1px 0 var(--neu-bevel-top);
+
+  --neu-raised-xs:
+    2.5px 2.5px 5px var(--neu-shadow-dark),
+    -2px -2px 5px var(--neu-shadow-light),
+    inset 0.5px 0.5px 0 var(--neu-bevel-top);
+
+  --neu-tile-shadow:
+    3px 3px 7px rgba(12, 14, 18, 0.68),
+    -2.5px -2.5px 6px rgba(64, 71, 84, 0.38),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.05);
+
+  --neu-tile-shadow-hover:
+    5px 5px 12px rgba(10, 12, 16, 0.8),
+    -4px -4px 10px rgba(72, 80, 94, 0.45),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.09);
+
+  --neu-inset-md:
+    inset 5px 5px 11px var(--neu-shadow-dark),
+    inset -4px -4px 9px var(--neu-shadow-light);
+
+  --neu-inset-sm:
+    inset 3px 3px 7px var(--neu-shadow-dark),
+    inset -2.5px -2.5px 6px var(--neu-shadow-light);
+
+  --neu-inset-xs:
+    inset 2px 2px 4px var(--neu-shadow-dark),
+    inset -1.5px -1.5px 4px var(--neu-shadow-light);
+
+  --neu-sidebar-shadow:
+    8px 0 22px rgba(10, 12, 16, 0.55),
+    inset -1px 0 0 rgba(255, 255, 255, 0.045);
+
+  --neu-topbar-shadow:
+    0 6px 18px rgba(10, 12, 16, 0.46),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.045);
+
+  /* Primary molded accent (cool brushed silver in dark mode) */
+  --neu-accent-bg: linear-gradient(145deg, #f0f4f9, #cbd4e1);
+  --neu-accent-bg-hover: linear-gradient(145deg, #ffffff, #d7e0ec);
+  --neu-accent-fg: #181e28;
+  --neu-accent-shadow:
+    4px 4px 10px rgba(10, 12, 16, 0.65),
+    -3px -3px 8px rgba(72, 80, 94, 0.42),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.65);
+  --neu-accent-shadow-pressed:
+    inset 3px 3px 6px rgba(120, 134, 155, 0.55),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.8);
+
+  /* Semantic Emerald (Yes) */
+  --neu-yes-text: #4ade9a;
+  --neu-yes-cell-bg: linear-gradient(145deg, #243931, #1a2a24);
+  --neu-yes-cell-hover: linear-gradient(145deg, #294138, #1e312a);
+  --neu-yes-cell-shadow:
+    3px 3px 7px rgba(8, 13, 11, 0.72),
+    -2.5px -2.5px 6px rgba(48, 96, 77, 0.34),
+    inset 1px 1px 0 rgba(110, 231, 183, 0.12);
+  --neu-yes-badge-bg: linear-gradient(145deg, #17c48b, #04865d);
+  --neu-yes-badge-shadow:
+    3px 3px 8px rgba(4, 12, 9, 0.58),
+    -1.5px -1.5px 5px rgba(52, 211, 153, 0.2),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.32);
+  --neu-yes-well-bg: linear-gradient(145deg, #1b2a24, #283c34);
+
+  /* Semantic Rose (No) */
+  --neu-no-text: #fb7185;
+  --neu-no-cell-bg: linear-gradient(145deg, #3b242b, #2b1a1f);
+  --neu-no-cell-hover: linear-gradient(145deg, #432a32, #321f25);
+  --neu-no-cell-shadow:
+    3px 3px 7px rgba(15, 7, 10, 0.72),
+    -2.5px -2.5px 6px rgba(112, 48, 65, 0.32),
+    inset 1px 1px 0 rgba(251, 113, 133, 0.12);
+  --neu-no-badge-bg: linear-gradient(145deg, #f45b76, #c9193c);
+  --neu-no-badge-shadow:
+    3px 3px 8px rgba(14, 5, 8, 0.58),
+    -1.5px -1.5px 5px rgba(251, 113, 133, 0.2),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.28);
+  --neu-no-well-bg: linear-gradient(145deg, #2b1a20, #3c262d);
+
+  /* Semantic Amber */
+  --neu-amber-text: #fbbf24;
+
+  /* Today & Focus */
+  --neu-today-ring: #dce4f0;
+  --neu-focus-ring: #cbd5e1;
+  --neu-backdrop: rgba(10, 12, 16, 0.64);
+  --neu-empty-dot: rgba(148, 163, 184, 0.26);
+  --neu-empty-dot-hover: rgba(186, 198, 214, 0.55);
+  --neu-unmarked-bar: #4f5866;
+
+  /* Danger soft button */
+  --neu-danger-text: #fb7185;
+  --neu-danger-hover-bg: linear-gradient(145deg, #3e252c, #2f1b21);
+}
+
+/* ==========================================================================
+   BASE CANVAS & TEXT UTILITIES
+   ========================================================================== */
+
+body.neu-body {
+  background-color: var(--neu-bg);
+  color: var(--neu-text-primary);
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+.neu-text-primary {
+  color: var(--neu-text-primary);
+}
+
+.neu-text-secondary {
+  color: var(--neu-text-secondary);
+}
+
+.neu-text-muted {
+  color: var(--neu-text-muted);
+}
+
+.neu-text-yes {
+  color: var(--neu-yes-text);
+}
+
+.neu-text-no {
+  color: var(--neu-no-text);
+}
+
+.neu-text-amber {
+  color: var(--neu-amber-text);
+}
+
+/* ==========================================================================
+   STRUCTURAL SURFACES (EMBOSSED / DEBOSSED)
+   ========================================================================== */
+
+.neu-sidebar {
+  background: var(--neu-bg);
+  box-shadow: var(--neu-topbar-shadow);
+  position: relative;
+  z-index: 20;
+}
+
+@media (min-width: 1024px) {
+  .neu-sidebar {
+    box-shadow: var(--neu-sidebar-shadow);
+  }
+}
+
+.neu-header {
+  background: var(--neu-bg);
+  box-shadow: var(--neu-topbar-shadow);
+  position: relative;
+  z-index: 10;
+}
+
+/* Main sculpted cards */
+.neu-card {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-raised-lg);
+  border: 1px solid var(--neu-border-rim);
+}
+
+.neu-card-md {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-raised-md);
+  border: 1px solid var(--neu-border-rim);
+}
+
+.neu-modal {
+  background: var(--neu-surface);
+  box-shadow:
+    16px 16px 38px var(--neu-shadow-dark-strong),
+    -12px -12px 28px var(--neu-shadow-light-soft),
+    inset 1px 1px 1px var(--neu-bevel-top);
+  border: 1px solid var(--neu-border-rim);
+}
+
+.neu-backdrop {
+  background-color: var(--neu-backdrop);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+/* Debossed / Pressed wells */
+.neu-inset {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-md);
+  border: 1px solid transparent;
+}
+
+.neu-inset-sm {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-sm);
+  border: 1px solid transparent;
+}
+
+.neu-inset-xs {
+  background: var(--neu-surface-inset-soft);
+  box-shadow: var(--neu-inset-xs);
+  border: 1px solid transparent;
+}
+
+.neu-inset-yes {
+  background: var(--neu-yes-well-bg);
+  box-shadow: var(--neu-inset-sm);
+}
+
+.neu-inset-no {
+  background: var(--neu-no-well-bg);
+  box-shadow: var(--neu-inset-sm);
+}
+
+/* Engraved horizontal & vertical dividers (shadow + highlight groove) */
+.neu-divider-b {
+  border-bottom: 1px solid var(--neu-divider-dark);
+  box-shadow: 0 1px 0 var(--neu-divider-light);
+}
+
+@media (min-width: 1024px) {
+  .neu-divider-b-lg {
+    border-bottom: 1px solid var(--neu-divider-dark);
+    box-shadow: 0 1px 0 var(--neu-divider-light);
+  }
+}
+
+.neu-divider-t {
+  border-top: 1px solid var(--neu-divider-dark);
+  box-shadow: 0 -1px 0 var(--neu-divider-light);
+}
+
+.neu-row-divider {
+  border-top: 1px solid var(--neu-divider-dark);
+  box-shadow: inset 0 1px 0 var(--neu-divider-light);
+}
+
+/* ==========================================================================
+   INTERACTIVE CONTROLS (BUTTONS, PILLS, INPUTS, TOGGLES)
+   ========================================================================== */
+
+.neu-btn {
+  background: var(--neu-surface);
+  color: var(--neu-text-primary);
+  box-shadow: var(--neu-raised-sm);
+  border: 1px solid var(--neu-border-rim);
+  transition: box-shadow 150ms ease, background 150ms ease, transform 100ms ease, color 150ms ease;
+}
+
+.neu-btn:hover:not(:disabled) {
+  background: var(--neu-surface-hover);
+  box-shadow: var(--neu-raised-md);
+}
+
+.neu-btn:active:not(:disabled) {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-sm);
+  transform: translateY(0.5px);
+}
+
+.neu-btn:focus-visible,
+.neu-btn-primary:focus-visible,
+.neu-btn-danger:focus-visible,
+.neu-btn-yes:focus-visible,
+.neu-btn-no:focus-visible,
+.neu-input:focus-visible,
+.calendar-cell:focus-visible,
+.neu-task-item:focus-visible {
+  outline: 2px solid var(--neu-focus-ring);
+  outline-offset: 2px;
+}
+
+.neu-btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+  cursor: not-allowed;
+  box-shadow: var(--neu-inset-xs);
+}
+
+/* Primary molded CTA button */
+.neu-btn-primary {
+  background: var(--neu-accent-bg);
+  color: var(--neu-accent-fg);
+  box-shadow: var(--neu-accent-shadow);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: box-shadow 150ms ease, background 150ms ease, transform 100ms ease;
+}
+
+.neu-btn-primary:hover:not(:disabled) {
+  background: var(--neu-accent-bg-hover);
+}
+
+.neu-btn-primary:active:not(:disabled) {
+  box-shadow: var(--neu-accent-shadow-pressed);
+  transform: translateY(0.5px);
+}
+
+/* Soft semantic danger button */
+.neu-btn-danger {
+  background: var(--neu-surface);
+  color: var(--neu-danger-text);
+  box-shadow: var(--neu-raised-sm);
+  border: 1px solid var(--neu-border-rim);
+  transition: box-shadow 150ms ease, background 150ms ease, transform 100ms ease;
+}
+
+.neu-btn-danger:hover {
+  background: var(--neu-danger-hover-bg);
+  box-shadow: var(--neu-raised-md);
+}
+
+.neu-btn-danger:active {
+  box-shadow: var(--neu-inset-sm);
+  transform: translateY(0.5px);
+}
+
+/* Solid embossed danger button (Confirm delete / clear) */
+.neu-btn-danger-solid {
+  background: var(--neu-no-badge-bg);
+  color: #ffffff;
+  box-shadow: var(--neu-no-badge-shadow);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  transition: box-shadow 150ms ease, transform 100ms ease, filter 150ms ease;
+}
+
+.neu-btn-danger-solid:hover {
+  filter: brightness(1.06);
+}
+
+.neu-btn-danger-solid:active {
+  box-shadow: inset 3px 3px 6px rgba(120, 10, 34, 0.55), inset -2px -2px 5px rgba(255, 160, 178, 0.25);
+  transform: translateY(0.5px);
+}
+
+/* Tiny ghost-to-raised icon buttons inside cards/lists */
+.neu-icon-btn {
+  background: transparent;
+  color: var(--neu-text-muted);
+  transition: box-shadow 140ms ease, background 140ms ease, color 140ms ease, opacity 140ms ease;
+}
+
+.neu-icon-btn:hover {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-raised-xs);
+  color: var(--neu-text-primary);
+}
+
+.neu-icon-btn:active {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-xs);
+}
+
+.neu-icon-btn-danger:hover {
+  background: var(--neu-danger-hover-bg);
+  box-shadow: var(--neu-raised-xs);
+  color: var(--neu-danger-text);
+}
+
+/* Task list rows inside sidebar */
+.neu-task-item {
+  background: transparent;
+  color: var(--neu-text-secondary);
+  border: 1px solid transparent;
+  transition: box-shadow 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.neu-task-item:hover {
+  background: var(--neu-surface-soft);
+  box-shadow: var(--neu-raised-xs);
+  color: var(--neu-text-primary);
+}
+
+.neu-task-item-active {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-sm);
+  color: var(--neu-text-primary);
+  border: 1px solid var(--neu-border-rim);
+}
+
+.neu-task-item-active:hover {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-sm);
+}
+
+/* Raised / inset pill badges */
+.neu-badge {
+  background: var(--neu-surface);
+  color: var(--neu-text-secondary);
+  box-shadow: var(--neu-raised-xs);
+  border: 1px solid var(--neu-border-rim);
+}
+
+.neu-badge-yes {
+  background: var(--neu-yes-well-bg);
+  color: var(--neu-yes-text);
+  box-shadow: var(--neu-inset-xs);
+}
+
+.neu-badge-no {
+  background: var(--neu-no-well-bg);
+  color: var(--neu-no-text);
+  box-shadow: var(--neu-inset-xs);
+}
+
+.neu-badge-solid-yes {
+  background: var(--neu-yes-badge-bg);
+  color: #ffffff;
+  box-shadow: var(--neu-yes-badge-shadow);
+}
+
+.neu-badge-solid-no {
+  background: var(--neu-no-badge-bg);
+  color: #ffffff;
+  box-shadow: var(--neu-no-badge-shadow);
+}
+
+.neu-brand-mark {
+  background: var(--neu-accent-bg);
+  color: var(--neu-accent-fg);
+  box-shadow: var(--neu-accent-shadow);
+}
+
+/* Molded 3D color gem dot */
+.neu-gem {
+  box-shadow:
+    inset -1px -1px 2px rgba(0, 0, 0, 0.28),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.55),
+    1.5px 1.5px 3px var(--neu-shadow-dark);
+}
+
+/* Tactile debossed inputs */
+.neu-input {
+  background: var(--neu-surface-inset);
+  color: var(--neu-text-primary);
+  box-shadow: var(--neu-inset-sm);
+  border: 1px solid transparent;
+  transition: box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.neu-input::placeholder {
+  color: var(--neu-text-muted);
+  opacity: 0.85;
+}
+
+.neu-input:focus {
+  outline: none;
+  border-color: var(--neu-focus-ring);
+  box-shadow: var(--neu-inset-md);
+}
+
+/* Tactile color radio chips */
+.neu-color-chip {
+  background: var(--neu-surface);
+  color: var(--neu-text-secondary);
+  box-shadow: var(--neu-raised-xs);
+  border: 1px solid var(--neu-border-rim);
+  transition: box-shadow 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.peer:checked + .neu-color-chip {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-sm);
+  color: var(--neu-text-primary);
+  border-color: var(--neu-focus-ring);
+}
+
+/* Segmented progress bar troughs & embossed fills */
+.neu-track {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-xs);
+}
+
+.neu-fill-yes {
+  background: linear-gradient(90deg, #10b981, #19cc91);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.neu-fill-no {
+  background: linear-gradient(90deg, #e11d48, #f45b76);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.neu-fill-unmarked {
+  background: var(--neu-unmarked-bar);
+}
+
+/* Molded Day Modal Yes / No Choice Cards */
+.neu-choice-yes {
+  background: var(--neu-surface);
+  color: var(--neu-text-primary);
+  box-shadow: var(--neu-raised-md);
+  border: 1px solid var(--neu-border-rim);
+  transition: box-shadow 150ms ease, background 150ms ease, transform 100ms ease;
+}
+
+.neu-choice-yes:hover {
+  background: var(--neu-yes-cell-hover);
+  box-shadow: var(--neu-yes-cell-shadow);
+}
+
+.neu-choice-yes-active {
+  background: var(--neu-yes-badge-bg);
+  color: #ffffff;
+  box-shadow: var(--neu-yes-badge-shadow);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.neu-choice-no {
+  background: var(--neu-surface);
+  color: var(--neu-text-primary);
+  box-shadow: var(--neu-raised-md);
+  border: 1px solid var(--neu-border-rim);
+  transition: box-shadow 150ms ease, background 150ms ease, transform 100ms ease;
+}
+
+.neu-choice-no:hover {
+  background: var(--neu-no-cell-hover);
+  box-shadow: var(--neu-no-cell-shadow);
+}
+
+.neu-choice-no-active {
+  background: var(--neu-no-badge-bg);
+  color: #ffffff;
+  box-shadow: var(--neu-no-badge-shadow);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.neu-choice-yes:active,
+.neu-choice-no:active {
+  transform: scale(0.97);
+}
+
+/* Double-bezel avatar well */
+.neu-avatar-frame {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-raised-sm);
+  padding: 2px;
+}
+
+.neu-avatar-inner {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-xs);
+}
+
+/* ==========================================================================
+   CALENDAR GRID — TACTILE 3D KEYPAD TILES
+   ========================================================================== */
+
+.calendar-cell {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow 140ms ease, background 140ms ease, transform 90ms ease;
+}
+
+.neu-cell-empty {
+  background: transparent;
+  box-shadow: inset 1.5px 1.5px 4px var(--neu-shadow-dark), inset -1.5px -1.5px 4px var(--neu-shadow-light);
+  opacity: 0.32;
+}
+
+.neu-cell {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-tile-shadow);
+  border: 1px solid var(--neu-border-rim);
+}
+
+.neu-cell:hover {
+  background: var(--neu-surface-hover);
+  box-shadow: var(--neu-tile-shadow-hover);
+  transform: translateY(-1px);
+}
+
+.neu-cell:active {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-sm);
+  transform: translateY(0.5px) scale(0.98);
+}
+
+.neu-cell-yes {
+  background: var(--neu-yes-cell-bg);
+  box-shadow: var(--neu-yes-cell-shadow);
+  border: 1px solid rgba(16, 185, 129, 0.22);
+}
+
+.neu-cell-yes:hover {
+  background: var(--neu-yes-cell-hover);
+  transform: translateY(-1px);
+}
+
+.neu-cell-no {
+  background: var(--neu-no-cell-bg);
+  box-shadow: var(--neu-no-cell-shadow);
+  border: 1px solid rgba(244, 63, 94, 0.2);
+}
+
+.neu-cell-no:hover {
+  background: var(--neu-no-cell-hover);
+  transform: translateY(-1px);
+}
+
+.neu-cell-today {
+  box-shadow:
+    0 0 0 2px var(--neu-today-ring),
+    var(--neu-tile-shadow-hover);
+  z-index: 2;
+}
+
+.neu-cell-today.neu-cell-yes {
+  box-shadow:
+    0 0 0 2px var(--neu-today-ring),
+    var(--neu-yes-cell-shadow);
+}
+
+.neu-cell-today.neu-cell-no {
+  box-shadow:
+    0 0 0 2px var(--neu-today-ring),
+    var(--neu-no-cell-shadow);
+}
+
+.neu-cell-selected:not(.neu-cell-today) {
+  box-shadow:
+    0 0 0 1.5px var(--neu-focus-ring),
+    var(--neu-tile-shadow);
+  z-index: 1;
+}
+
+.neu-cell-placeholder-icon {
+  color: var(--neu-empty-dot);
+  transition: color 140ms ease;
+}
+
+.calendar-cell:hover .neu-cell-placeholder-icon {
+  color: var(--neu-empty-dot-hover);
+}
+
+/* ==========================================================================
+   NEUMORPHIC THEME ROCKER TOGGLE
+   ========================================================================== */
+
+.neu-theme-toggle {
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-inset-sm);
+  border: 1px solid var(--neu-border-rim);
+  position: relative;
+  transition: box-shadow 180ms ease, background 180ms ease;
+}
+
+.neu-theme-thumb {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-raised-xs);
+  color: var(--neu-text-primary);
+  transition: transform 220ms cubic-bezier(0.34, 1.4, 0.64, 1), background 180ms ease, box-shadow 180ms ease;
+}
+
+html.dark .neu-theme-thumb {
+  transform: translateX(22px);
+}
+
+/* ==========================================================================
+   TOAST NOTIFICATION
+   ========================================================================== */
+
+.neu-toast {
+  background: var(--neu-surface);
+  color: var(--neu-text-primary);
+  box-shadow: var(--neu-raised-md);
+  border: 1px solid var(--neu-border-rim);
+}
+
+/* ==========================================================================
+   UTILITIES
+   ========================================================================== */
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle custom scrollbar */
+/* Tactile scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -20,19 +868,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(161, 161, 170, 0.35);
-  border-radius: 3px;
+  background: rgba(130, 144, 166, 0.35);
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(161, 161, 170, 0.55);
-}
-
-/* Crisp cell transition & fast mobile tap */
-.calendar-cell {
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color 120ms ease, border-color 120ms ease, transform 80ms ease;
+  background: rgba(130, 144, 166, 0.55);
 }
 
 button,
@@ -51,11 +892,7 @@ button,
   scrollbar-width: none;
 }
 
-.calendar-cell:active {
-  transform: scale(0.985);
-}
-
-/* Modal backdrop entrance */
+/* Modal entrance */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -65,6 +902,21 @@ button,
   }
 }
 
+@keyframes popUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .animate-fade-in {
-  animation: fadeIn 140ms ease-out forwards;
+  animation: fadeIn 150ms ease-out forwards;
+}
+
+.animate-pop-up {
+  animation: popUp 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

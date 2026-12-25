@@ -49,7 +49,7 @@ let toastTimer = null;
 function showToast(message) {
   if (!toastRoot) return;
   toastRoot.innerHTML = `
-    <div class="px-3.5 py-2 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-xs font-medium shadow-sm animate-fade-in">
+    <div class="neu-toast px-4 py-2.5 rounded-2xl text-xs font-semibold animate-pop-up">
       ${escapeHtml(message)}
     </div>
   `;
@@ -274,7 +274,7 @@ document.addEventListener('click', (e) => {
       if (hidden) hidden.value = '';
       if (removeBtn) removeBtn.classList.add('hidden');
       if (preview) {
-        preview.innerHTML = `<i data-lucide="user" class="w-6 h-6 text-zinc-400"></i>`;
+        preview.innerHTML = `<i data-lucide="user" class="w-6 h-6 neu-text-muted"></i>`;
         if (window.lucide) window.lucide.createIcons();
       }
       break;

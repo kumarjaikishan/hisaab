@@ -52,54 +52,57 @@ export function renderProfileModal(container, state) {
 
   container.innerHTML = `
     <div
-      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-zinc-950/50 animate-fade-in"
+      class="neu-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 animate-fade-in"
       data-action="profile-modal-backdrop"
     >
       <div
-        class="w-full max-w-md rounded-t-xl sm:rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0c0c0e] shadow-lg overflow-hidden max-h-[92vh] overflow-y-auto"
+        class="neu-modal animate-pop-up w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92vh] overflow-y-auto"
         role="dialog"
         aria-modal="true"
         aria-labelledby="profile-modal-title"
       >
-        <div class="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+        <div class="px-6 py-4 neu-divider-b flex items-center justify-between">
           <div>
-            <h3 id="profile-modal-title" class="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+            <h3 id="profile-modal-title" class="text-sm font-semibold tracking-tight neu-text-primary">
               Your Profile
             </h3>
-            <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+            <p class="text-[11px] neu-text-muted mt-0.5">
               Saved locally in your browser
             </p>
           </div>
           <button
             type="button"
             data-action="close-profile-modal"
-            class="p-1 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400"
+            aria-label="Close modal"
+            class="neu-btn p-1.5 rounded-xl neu-text-secondary"
           >
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
 
-        <form id="profile-form" class="p-5 space-y-5">
+        <form id="profile-form" class="p-6 space-y-5">
           <input type="hidden" name="avatarDataUrl" id="profile-avatar-data" value="${escapeHtml(avatarVal)}" />
 
-          <!-- Avatar Upload & Preview -->
+          <!-- Double-bezel Avatar Upload & Preview -->
           <div class="flex items-center gap-4">
-            <div
-              id="profile-avatar-preview"
-              class="w-16 h-16 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 overflow-hidden flex items-center justify-center shrink-0 text-sm font-semibold text-zinc-700 dark:text-zinc-200"
-            >
-              ${
-                avatarVal
-                  ? `<img src="${escapeHtml(avatarVal)}" alt="Profile" class="w-full h-full object-cover" />`
-                  : initials
-                    ? `<span>${escapeHtml(initials)}</span>`
-                    : `<i data-lucide="user" class="w-6 h-6 text-zinc-400"></i>`
-              }
+            <div class="neu-avatar-frame w-[72px] h-[72px] rounded-2xl shrink-0 flex items-center justify-center">
+              <div
+                id="profile-avatar-preview"
+                class="neu-avatar-inner w-full h-full rounded-[14px] overflow-hidden flex items-center justify-center text-sm font-semibold neu-text-primary"
+              >
+                ${
+                  avatarVal
+                    ? `<img src="${escapeHtml(avatarVal)}" alt="Profile" class="w-full h-full object-cover" />`
+                    : initials
+                      ? `<span>${escapeHtml(initials)}</span>`
+                      : `<i data-lucide="user" class="w-6 h-6 neu-text-muted"></i>`
+                }
+              </div>
             </div>
 
-            <div class="space-y-1.5 min-w-0">
+            <div class="space-y-2 min-w-0">
               <div class="flex flex-wrap items-center gap-2">
-                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition-colors">
+                <label class="neu-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold neu-text-primary cursor-pointer">
                   <i data-lucide="upload" class="w-3.5 h-3.5"></i>
                   Upload Photo
                   <input id="profile-avatar-input" type="file" accept="image/*" class="sr-only" />
@@ -109,12 +112,12 @@ export function renderProfileModal(container, state) {
                   type="button"
                   id="remove-avatar-btn"
                   data-action="remove-profile-avatar"
-                  class="${avatarVal ? '' : 'hidden '}px-2.5 py-1.5 rounded-md text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+                  class="${avatarVal ? '' : 'hidden '}neu-btn-danger px-3 py-2 rounded-xl text-xs font-semibold"
                 >
                   Remove
                 </button>
               </div>
-              <p class="text-[11px] text-zinc-500 dark:text-zinc-400">
+              <p class="text-[11px] neu-text-muted">
                 JPG, PNG, or WebP. Automatically resized locally.
               </p>
             </div>
@@ -122,7 +125,7 @@ export function renderProfileModal(container, state) {
 
           <!-- Display Name -->
           <div>
-            <label for="profile-name" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+            <label for="profile-name" class="block text-xs font-semibold neu-text-secondary mb-1.5">
               Display Name
             </label>
             <input
@@ -132,22 +135,22 @@ export function renderProfileModal(container, state) {
               maxlength="40"
               value="${escapeHtml(nameVal)}"
               placeholder="e.g. Jai Kishan"
-              class="w-full px-3 py-2 text-sm rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+              class="neu-input w-full px-3.5 py-2.5 text-sm rounded-xl"
             />
           </div>
 
           <!-- Actions -->
-          <div class="pt-3 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-end gap-2">
+          <div class="pt-4 neu-divider-t flex items-center justify-end gap-2.5">
             <button
               type="button"
               data-action="close-profile-modal"
-              class="px-3.5 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+              class="neu-btn px-4 py-2 rounded-xl text-xs font-semibold neu-text-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
-              class="px-4 py-1.5 rounded-md text-xs font-medium bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 transition-colors active:scale-[0.98]"
+              class="neu-btn-primary px-4 py-2 rounded-xl text-xs font-semibold"
             >
               Save Profile
             </button>

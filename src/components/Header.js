@@ -1,4 +1,4 @@
-import { formatMonthYear, formatReadableDate, getTodayParts } from '../utils/date.js';
+import { formatMonthYear, getTodayParts } from '../utils/date.js';
 import { escapeHtml } from '../utils/html.js';
 
 export function renderHeader(container, state) {
@@ -7,26 +7,26 @@ export function renderHeader(container, state) {
     container.innerHTML = `
       <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-3">
         <div>
-          <h2 class="text-base sm:text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+          <h2 class="text-base sm:text-lg font-semibold tracking-tight neu-text-primary">
             No Task Selected
           </h2>
-          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+          <p class="text-xs neu-text-muted mt-0.5">
             Create a task to start tracking daily Yes / No entries.
           </p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2.5">
           <button
             type="button"
             data-action="import-data"
             title="Import tasks from JSON"
-            class="px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            class="neu-btn px-3.5 py-2 rounded-xl text-xs font-semibold neu-text-secondary"
           >
             Import
           </button>
           <button
             type="button"
             data-action="open-create-modal"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 transition-colors active:scale-[0.98]"
+            class="neu-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold"
           >
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
             Create Task
@@ -43,13 +43,13 @@ export function renderHeader(container, state) {
     viewYear === today.year && viewMonthIndex === today.monthIndex;
 
   container.innerHTML = `
-    <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <!-- Top/Left: Active Calendar Title & Quick Today Check-in -->
+    <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+      <!-- Top/Left: Active Calendar Title & Quick Actions -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between lg:justify-start gap-2.5 sm:gap-4 min-w-0">
         <div class="flex items-start justify-between gap-2 min-w-0">
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <h2 class="text-base sm:text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 truncate">
+            <div class="flex items-center flex-wrap gap-2">
+              <h2 class="text-base sm:text-lg font-semibold tracking-tight neu-text-primary truncate">
                 ${escapeHtml(activeCalendar.name)}
               </h2>
               <button
@@ -57,7 +57,7 @@ export function renderHeader(container, state) {
                 data-action="edit-calendar"
                 data-id="${escapeHtml(activeCalendar.id)}"
                 title="Edit task"
-                class="inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 px-2 py-0.5 rounded border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors shrink-0"
+                class="neu-btn inline-flex items-center gap-1 text-[11px] font-semibold neu-text-secondary px-2.5 py-1 rounded-lg shrink-0"
               >
                 <i data-lucide="pencil" class="w-3 h-3"></i>
                 Edit
@@ -67,7 +67,7 @@ export function renderHeader(container, state) {
                 data-action="delete-calendar"
                 data-id="${escapeHtml(activeCalendar.id)}"
                 title="Delete this calendar"
-                class="inline-flex items-center gap-1 text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-2 py-0.5 rounded border border-rose-200 dark:border-rose-900/60 transition-colors shrink-0"
+                class="neu-btn-danger inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg shrink-0"
               >
                 <i data-lucide="trash-2" class="w-3 h-3"></i>
                 Delete
@@ -75,36 +75,36 @@ export function renderHeader(container, state) {
             </div>
             ${
               activeCalendar.description
-                ? `<p class="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">${escapeHtml(activeCalendar.description)}</p>`
-                : `<p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Tap any date to mark or clear</p>`
+                ? `<p class="text-xs neu-text-muted truncate mt-1">${escapeHtml(activeCalendar.description)}</p>`
+                : `<p class="text-xs neu-text-muted mt-1">Tap any date tile to mark or clear</p>`
             }
           </div>
         </div>
       </div>
 
-      <!-- Bottom/Right: Month Navigation & Export -->
-      <div class="flex items-center justify-between lg:justify-end gap-2 shrink-0">
-        <div class="inline-flex items-center flex-1 sm:flex-initial rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+      <!-- Bottom/Right: Hardware-Style Month Stepper & Actions -->
+      <div class="flex items-center justify-between lg:justify-end gap-2.5 shrink-0">
+        <div class="neu-inset-sm inline-flex items-center flex-1 sm:flex-initial p-1 rounded-xl gap-1">
           <button
             type="button"
             data-action="prev-month"
             title="Previous month (Left arrow)"
-            class="px-3 py-2 sm:px-2.5 sm:py-1.5 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 rounded-l-md border-r border-zinc-200 dark:border-zinc-800 transition-colors"
+            class="neu-btn p-2 sm:p-1.5 rounded-lg neu-text-secondary"
           >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="m15 18-6-6 6-6" />
             </svg>
           </button>
-          <span class="flex-1 sm:flex-initial px-3 py-1.5 text-xs sm:text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 tabular-nums sm:min-w-[138px] text-center">
+          <span class="flex-1 sm:flex-initial px-3 py-1 text-xs sm:text-sm font-semibold tracking-tight neu-text-primary tabular-nums sm:min-w-[140px] text-center">
             ${escapeHtml(monthYearLabel)}
           </span>
           <button
             type="button"
             data-action="next-month"
             title="Next month (Right arrow)"
-            class="px-3 py-2 sm:px-2.5 sm:py-1.5 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 rounded-r-md border-l border-zinc-200 dark:border-zinc-800 transition-colors"
+            class="neu-btn p-2 sm:p-1.5 rounded-lg neu-text-secondary"
           >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="m9 18 6-6-6-6" />
             </svg>
           </button>
@@ -114,9 +114,7 @@ export function renderHeader(container, state) {
           type="button"
           data-action="go-today"
           ${isViewingCurrentMonth ? 'disabled' : ''}
-          class="px-3 py-2 sm:py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors ${
-            isViewingCurrentMonth ? 'opacity-50 pointer-events-none cursor-not-allowed' : ''
-          }"
+          class="neu-btn px-3.5 py-2 sm:py-2 rounded-xl text-xs font-semibold neu-text-primary"
         >
           Today
         </button>
@@ -125,7 +123,7 @@ export function renderHeader(container, state) {
           type="button"
           data-action="import-data"
           title="Import tasks from JSON"
-          class="inline-flex items-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+          class="neu-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold neu-text-secondary"
         >
           <i data-lucide="upload" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Import</span>
@@ -135,7 +133,7 @@ export function renderHeader(container, state) {
           type="button"
           data-action="export-data"
           title="Export all tasks as JSON"
-          class="inline-flex items-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+          class="neu-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold neu-text-secondary"
         >
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Export</span>

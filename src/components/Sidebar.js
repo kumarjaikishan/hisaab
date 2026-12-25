@@ -27,8 +27,28 @@ export function renderSidebar(container, state) {
   const avatarSmallHtml = profileAvatar
     ? `<img src="${escapeHtml(profileAvatar)}" alt="${escapeHtml(profileName || 'Profile')}" class="w-full h-full object-cover" />`
     : profileInitials
-      ? `<span class="text-[11px] font-semibold">${escapeHtml(profileInitials)}</span>`
-      : `<i data-lucide="user" class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400"></i>`;
+      ? `<span class="text-[11px] font-semibold neu-text-primary">${escapeHtml(profileInitials)}</span>`
+      : `<i data-lucide="user" class="w-3.5 h-3.5 neu-text-secondary"></i>`;
+
+  const themeToggleHtml = `
+    <button
+      type="button"
+      data-action="toggle-theme"
+      role="switch"
+      aria-checked="${theme === 'dark'}"
+      aria-label="Toggle dark mode"
+      title="${theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}"
+      class="neu-theme-toggle w-[52px] h-7 rounded-full p-0.5 flex items-center shrink-0 cursor-pointer"
+    >
+      <span class="neu-theme-thumb w-6 h-6 rounded-full flex items-center justify-center">
+        ${
+          theme === 'dark'
+            ? `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`
+            : `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
+        }
+      </span>
+    </button>
+  `;
 
   const mobilePillsHtml = calendars
     .map((cal) => {
@@ -41,17 +61,15 @@ export function renderSidebar(container, state) {
           type="button"
           data-action="select-calendar"
           data-id="${escapeHtml(cal.id)}"
-          class="shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-md border text-xs font-medium transition-colors ${
+          class="shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium ${
             isActive
-              ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-100'
-              : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+              ? 'neu-task-item-active neu-text-primary'
+              : 'neu-btn neu-text-secondary'
           }"
         >
-          <span class="w-2 h-2 rounded-xs shrink-0 ${dotClass}"></span>
+          <span class="w-2.5 h-2.5 rounded-full shrink-0 neu-gem ${dotClass}"></span>
           <span class="max-w-[120px] truncate">${escapeHtml(cal.name)}</span>
-          <span class="tabular-nums text-[11px] ${
-            isActive ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-400 dark:text-zinc-500'
-          }">${report.yesCount}/${report.totalDays}</span>
+          <span class="tabular-nums text-[11px] neu-text-muted">${report.yesCount}/${report.totalDays}</span>
         </button>
       `;
     })
@@ -65,10 +83,8 @@ export function renderSidebar(container, state) {
 
       return `
         <div
-          class="group relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-md border transition-colors duration-150 cursor-pointer ${
-            isActive
-              ? 'bg-zinc-100/90 dark:bg-zinc-800/80 border-zinc-300 dark:border-zinc-700 border-l-2 border-l-zinc-900 dark:border-l-zinc-100 text-zinc-900 dark:text-zinc-100'
-              : 'bg-transparent border-transparent hover:bg-zinc-50 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-300'
+          class="group relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl cursor-pointer ${
+            isActive ? 'neu-task-item-active' : 'neu-task-item'
           }"
           data-action="select-calendar"
           data-id="${escapeHtml(cal.id)}"
@@ -76,17 +92,19 @@ export function renderSidebar(container, state) {
           tabindex="0"
         >
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-2 h-2 rounded-sm shrink-0 ${dotClass}"></span>
+            <span class="w-2.5 h-2.5 rounded-full shrink-0 neu-gem ${dotClass}"></span>
             <div class="min-w-0">
-              <div class="text-sm font-medium truncate">${escapeHtml(cal.name)}</div>
-              <div class="text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+              <div class="text-sm font-semibold tracking-tight truncate neu-text-primary">${escapeHtml(cal.name)}</div>
+              <div class="text-[11px] neu-text-muted tabular-nums">
                 ${report.yesCount} ${escapeHtml(cal.yesLabel.toLowerCase())} · ${report.noCount} ${escapeHtml(cal.noLabel.toLowerCase())} in ${escapeHtml(monthLabel)}
               </div>
             </div>
           </div>
 
           <div class="flex items-center gap-1 shrink-0">
-            <span class="text-xs font-medium tabular-nums px-1.5 py-0.5 rounded bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300">
+            <span class="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-lg ${
+              isActive ? 'neu-badge' : 'neu-inset-xs neu-text-secondary'
+            }">
               ${report.rateOfMarked}%
             </span>
             <button
@@ -94,7 +112,7 @@ export function renderSidebar(container, state) {
               data-action="edit-calendar"
               data-id="${escapeHtml(cal.id)}"
               title="Edit calendar"
-              class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-500 dark:text-zinc-400 transition-opacity"
+              class="neu-icon-btn opacity-0 group-hover:opacity-100 focus:opacity-100 p-1.5 rounded-lg"
             >
               <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
             </button>
@@ -103,7 +121,7 @@ export function renderSidebar(container, state) {
               data-action="delete-calendar"
               data-id="${escapeHtml(cal.id)}"
               title="Delete calendar"
-              class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded hover:bg-rose-100 dark:hover:bg-rose-950/60 text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 transition-opacity"
+              class="neu-icon-btn neu-icon-btn-danger opacity-0 group-hover:opacity-100 focus:opacity-100 p-1.5 rounded-lg"
             >
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             </button>
@@ -115,28 +133,28 @@ export function renderSidebar(container, state) {
 
   container.innerHTML = `
     <!-- Top Brand Row -->
-    <div class="shrink-0 px-3 py-2.5 lg:p-4 lg:border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-7 h-7 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center">
+    <div class="shrink-0 px-3.5 py-3 lg:px-5 lg:py-4 neu-divider-b-lg flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="neu-brand-mark w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
           <i data-lucide="book-open" class="w-4 h-4"></i>
         </div>
         <div>
-          <h1 class="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 leading-none">
+          <h1 class="text-sm font-semibold tracking-tight neu-text-primary leading-none">
             Hisaab
           </h1>
-          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-none">
+          <p class="text-[11px] neu-text-muted mt-1 leading-none">
             by webnex
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-2">
         <button
           type="button"
           data-action="open-create-modal"
-          class="lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 active:scale-[0.98]"
+          class="lg:hidden neu-btn-primary inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium"
         >
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M12 5v14M5 12h14" />
           </svg>
           New
@@ -146,69 +164,60 @@ export function renderSidebar(container, state) {
           type="button"
           data-action="open-profile-modal"
           title="${escapeHtml(profileName ? `${profileName} — Edit profile` : 'Set up profile')}"
-          class="lg:hidden w-7 h-7 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-800 overflow-hidden flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:border-zinc-400 transition-colors"
+          class="lg:hidden neu-avatar-frame w-8 h-8 rounded-xl overflow-hidden flex items-center justify-center"
         >
-          ${avatarSmallHtml}
+          <span class="neu-avatar-inner w-full h-full rounded-[10px] overflow-hidden flex items-center justify-center">
+            ${avatarSmallHtml}
+          </span>
         </button>
 
-        <button
-          type="button"
-          data-action="toggle-theme"
-          title="Toggle dark mode"
-          class="p-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-        >
-          ${
-            theme === 'dark'
-              ? `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
-              : `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`
-          }
-        </button>
+        ${themeToggleHtml}
       </div>
     </div>
 
     <!-- Mobile Horizontal Calendar Switcher -->
-    <div class="lg:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar px-3 pb-2.5">
+    <div class="lg:hidden flex items-center gap-2.5 overflow-x-auto no-scrollbar px-3.5 pt-2 pb-3.5">
       ${
         calendars.length > 0
           ? mobilePillsHtml
-          : `<span class="text-xs text-zinc-500 dark:text-zinc-400 py-1">No tasks yet — tap New to create one</span>`
+          : `<span class="text-xs neu-text-muted py-1">No tasks yet — tap New to create one</span>`
       }
     </div>
 
-    <!-- Desktop Vertical Task List (Scrollable middle region) -->
-    <div class="hidden lg:flex lg:flex-col lg:flex-1 lg:min-h-0 p-3 gap-3">
-      <div class="shrink-0 flex items-center justify-between px-1">
-        <span class="text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+    <!-- Desktop Vertical Task List (Scrollable middle region with shadow clearance) -->
+    <div class="hidden lg:flex lg:flex-col lg:flex-1 lg:min-h-0 px-3 pt-4 pb-2 gap-2.5">
+      <div class="shrink-0 flex items-center justify-between px-2">
+        <span class="text-[11px] font-semibold uppercase tracking-wider neu-text-muted">
           Tasks (${calendars.length})
         </span>
         <button
           type="button"
           data-action="open-create-modal"
-          class="inline-flex items-center gap-1 text-xs font-medium text-zinc-900 dark:text-zinc-100 hover:text-zinc-600 dark:hover:text-zinc-300 px-2 py-1 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          class="neu-btn inline-flex items-center gap-1 text-[11px] font-semibold neu-text-primary px-2.5 py-1 rounded-lg"
         >
           <span>+ New</span>
         </button>
       </div>
 
-      <div class="flex-1 min-h-0 overflow-y-auto space-y-1 pr-0.5">
+      <div class="flex-1 min-h-0 overflow-y-auto px-2 py-2 space-y-2.5">
         ${
           calendars.length > 0
             ? desktopItemsHtml
-            : `<div class="px-3 py-6 text-center rounded-md border border-dashed border-zinc-200 dark:border-zinc-800">
-                 <p class="text-xs text-zinc-500 dark:text-zinc-400">No tasks created yet.</p>
+            : `<div class="neu-inset-sm px-4 py-7 text-center rounded-2xl">
+                 <p class="text-xs neu-text-muted">No tasks created yet.</p>
                </div>`
         }
       </div>
     </div>
 
     <!-- Desktop Bottom CTA & Local Profile (Pinned at bottom) -->
-    <div class="hidden lg:block shrink-0 p-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 space-y-2.5">
+    <div class="hidden lg:block shrink-0 p-4 neu-divider-t space-y-3">
       <button
         type="button"
         data-action="open-create-modal"
-        class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-xs font-medium bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 transition-colors active:scale-[0.98]"
+        class="neu-btn-primary w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold tracking-tight"
       >
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
           <path d="M12 5v14M5 12h14" />
         </svg>
         Create New Task
@@ -217,22 +226,24 @@ export function renderSidebar(container, state) {
       <button
         type="button"
         data-action="open-profile-modal"
-        class="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0c0c0e] hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors text-left"
+        class="neu-btn w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-left"
       >
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 overflow-hidden flex items-center justify-center shrink-0 text-zinc-700 dark:text-zinc-200">
-            ${avatarSmallHtml}
+          <div class="neu-avatar-frame w-9 h-9 rounded-xl shrink-0 flex items-center justify-center">
+            <div class="neu-avatar-inner w-full h-full rounded-[10px] overflow-hidden flex items-center justify-center">
+              ${avatarSmallHtml}
+            </div>
           </div>
           <div class="min-w-0">
-            <div class="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate">
+            <div class="text-xs font-semibold neu-text-primary truncate">
               ${escapeHtml(profileName || 'Set up profile')}
             </div>
-            <div class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+            <div class="text-[11px] neu-text-muted truncate">
               ${profileName ? 'Local profile' : 'Add name & photo'}
             </div>
           </div>
         </div>
-        <i data-lucide="pencil" class="w-3.5 h-3.5 text-zinc-400 shrink-0"></i>
+        <i data-lucide="pencil" class="w-3.5 h-3.5 neu-text-muted shrink-0"></i>
       </button>
     </div>
   `;

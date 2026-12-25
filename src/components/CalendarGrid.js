@@ -1,26 +1,26 @@
-import { formatReadableDate, getMonthGrid, getTodayParts, WEEKDAYS } from '../utils/date.js';
+import { getMonthGrid, getTodayParts, WEEKDAYS } from '../utils/date.js';
 import { escapeHtml } from '../utils/html.js';
 
 export function renderCalendarGrid(container, state) {
   const { activeCalendar, viewYear, viewMonthIndex, selectedDateIso } = state;
   if (!activeCalendar) {
     container.innerHTML = `
-      <div class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0c0c0e] p-8 sm:p-12 text-center shadow-sm">
-        <div class="mx-auto w-11 h-11 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 flex items-center justify-center text-zinc-600 dark:text-zinc-300 mb-4">
-          <i data-lucide="calendar-plus" class="w-5 h-5"></i>
+      <div class="neu-card rounded-3xl p-8 sm:p-14 text-center">
+        <div class="neu-inset-sm mx-auto w-14 h-14 rounded-2xl flex items-center justify-center neu-text-secondary mb-5">
+          <i data-lucide="calendar-plus" class="w-6 h-6"></i>
         </div>
-        <h3 class="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+        <h3 class="text-base sm:text-lg font-semibold tracking-tight neu-text-primary">
           Create your first task
         </h3>
-        <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto mt-1.5 leading-relaxed">
-          Start tracking anything daily — Milk delivery, Daily work, Gym, Reading, or any custom habit — with instant Yes/No check-ins and live monthly reports.
+        <p class="text-xs sm:text-sm neu-text-muted max-w-md mx-auto mt-2 leading-relaxed">
+          Start tracking anything daily — Milk delivery, Daily work, Gym, Reading, or any custom habit — with tactile Yes/No check-ins and live monthly reports.
         </p>
         <button
           type="button"
           data-action="open-create-modal"
-          class="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-medium bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 transition-colors active:scale-[0.98]"
+          class="neu-btn-primary mt-6 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-semibold"
         >
-          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <i data-lucide="plus" class="w-4 h-4"></i>
           Create New Task
         </button>
       </div>
@@ -34,12 +34,10 @@ export function renderCalendarGrid(container, state) {
   const entries = activeCalendar.entries || {};
   const yesLabel = activeCalendar.yesLabel || 'Yes';
   const noLabel = activeCalendar.noLabel || 'No';
-  const selectedStatus = entries[activeSelectedIso] || null;
-  const isSelectedToday = activeSelectedIso === today.iso;
 
   const weekdayHeadersHtml = WEEKDAYS.map(
     (day) => `
-      <div class="py-1.5 sm:py-2 text-center text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">
+      <div class="py-1.5 text-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider neu-text-muted">
         ${day}
       </div>
     `
@@ -48,45 +46,37 @@ export function renderCalendarGrid(container, state) {
   const cellsHtml = cells
     .map((cell) => {
       if (!cell.isCurrentMonth) {
-        return `<div aria-hidden="true" class="min-h-[58px] sm:min-h-[96px] border-r border-b border-zinc-200/60 dark:border-zinc-800/50 bg-zinc-50/50 dark:bg-zinc-950/40"></div>`;
+        return `<div aria-hidden="true" class="neu-cell-empty min-h-[56px] sm:min-h-[90px] rounded-xl sm:rounded-2xl"></div>`;
       }
 
       const status = entries[cell.iso] || null;
       const isSelected = cell.iso === activeSelectedIso;
 
-      let surfaceClass = cell.isToday
-        ? 'bg-zinc-50/90 dark:bg-zinc-900/70 hover:bg-zinc-100/80 dark:hover:bg-zinc-900 border-zinc-200/80 dark:border-zinc-800/80'
-        : 'bg-white dark:bg-[#0c0c0e] hover:bg-zinc-50/90 dark:hover:bg-zinc-900/70 border-zinc-200/80 dark:border-zinc-800/80';
+      const cellStateClass =
+        status === 'yes'
+          ? 'neu-cell-yes'
+          : status === 'no'
+            ? 'neu-cell-no'
+            : 'neu-cell';
 
-      if (status === 'yes') {
-        surfaceClass =
-          'bg-emerald-50/85 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800/70 hover:bg-emerald-50 dark:hover:bg-emerald-950/50';
-      } else if (status === 'no') {
-        surfaceClass =
-          'bg-rose-50/85 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800/70 hover:bg-rose-50 dark:hover:bg-rose-950/50';
-      }
-
-      const ringClass = cell.isToday
-        ? 'ring-2 ring-inset ring-zinc-900 dark:ring-zinc-100 z-10'
-        : isSelected
-          ? 'ring-1 ring-inset ring-zinc-400 dark:ring-zinc-500 z-10'
-          : '';
+      const todayClass = cell.isToday ? 'neu-cell-today' : '';
+      const selectedClass = isSelected ? 'neu-cell-selected' : '';
 
       const dayNumberClass = cell.isToday
-        ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 px-1.5 py-0.5 rounded font-semibold'
-        : 'text-zinc-800 dark:text-zinc-200 font-medium';
+        ? 'neu-brand-mark px-1.5 py-0.5 rounded-md font-semibold'
+        : 'neu-text-primary font-semibold';
 
-      // Icon-only status indicator on the date cell (no "Yes" / "No" text)
+      // Embossed 3D icon badge for Yes / No, subtle debossed icon slot for unmarked
       const cellStatusIconHtml =
         status === 'yes'
-          ? `<span title="${escapeHtml(yesLabel)}" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-emerald-600 text-white shadow-xs">
+          ? `<span title="${escapeHtml(yesLabel)}" class="neu-badge-solid-yes inline-flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-xl">
                <i data-lucide="check" class="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.75]"></i>
              </span>`
           : status === 'no'
-            ? `<span title="${escapeHtml(noLabel)}" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-rose-600 text-white shadow-xs">
+            ? `<span title="${escapeHtml(noLabel)}" class="neu-badge-solid-no inline-flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-xl">
                  <i data-lucide="x" class="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.75]"></i>
                </span>`
-            : `<span title="Not marked" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 text-zinc-200 dark:text-zinc-800 group-hover:text-zinc-400 dark:group-hover:text-zinc-600 transition-colors">
+            : `<span title="Not marked" class="neu-cell-placeholder-icon inline-flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-xl">
                  <i data-lucide="circle-dashed" class="w-4 h-4"></i>
                </span>`;
 
@@ -97,24 +87,24 @@ export function renderCalendarGrid(container, state) {
           role="button"
           tabindex="0"
           aria-label="${cell.iso}${cell.isToday ? ' (Today)' : ''}: ${status || 'Unmarked'}"
-          class="calendar-cell group relative min-h-[58px] sm:min-h-[96px] p-1 sm:p-2 border-r border-b flex flex-col justify-between cursor-pointer select-none ${surfaceClass} ${ringClass}"
+          class="calendar-cell group relative min-h-[56px] sm:min-h-[90px] p-1.5 sm:p-2.5 rounded-xl sm:rounded-2xl flex flex-col justify-between cursor-pointer select-none ${cellStateClass} ${todayClass} ${selectedClass}"
         >
-          <!-- Top Row: Day number + Today pill -->
+          <!-- Top Row: Day number + Today label -->
           <div class="flex items-center justify-between gap-0.5">
             <span class="text-[11px] sm:text-xs tabular-nums leading-none ${dayNumberClass}">
               ${cell.day}
             </span>
             ${
               cell.isToday
-                ? `<span class="hidden sm:inline text-[10px] font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+                ? `<span class="hidden sm:inline text-[9px] font-semibold uppercase tracking-wider neu-text-secondary">
                      Today
                    </span>`
                 : ''
             }
           </div>
 
-          <!-- Center: Icon-only status -->
-          <div class="my-1 flex-1 flex items-center justify-center">
+          <!-- Center: Sculpted 3D status indicator -->
+          <div class="my-0.5 sm:my-1 flex-1 flex items-center justify-center">
             ${cellStatusIconHtml}
           </div>
         </div>
@@ -123,14 +113,14 @@ export function renderCalendarGrid(container, state) {
     .join('');
 
   container.innerHTML = `
-    <div class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0c0c0e] overflow-hidden shadow-sm">
-      <!-- 7-column Weekday Header -->
-      <div class="grid grid-cols-7 bg-zinc-50/80 dark:bg-zinc-900/50">
+    <div class="neu-card rounded-3xl p-3 sm:p-5 space-y-3 sm:space-y-4">
+      <!-- 7-column Weekday Strip inside a debossed trough -->
+      <div class="neu-inset-xs rounded-xl grid grid-cols-7 px-1 sm:px-2">
         ${weekdayHeadersHtml}
       </div>
 
-      <!-- Full Month Grid (-mr-px -mb-px prevents double borders on outer edges) -->
-      <div class="grid grid-cols-7 -mr-px -mb-px">
+      <!-- Full Month Tactile Keypad Grid -->
+      <div class="grid grid-cols-7 gap-1.5 sm:gap-2.5">
         ${cellsHtml}
       </div>
     </div>
