@@ -71,11 +71,10 @@ export function renderSidebar(container, state) {
       class="neu-theme-toggle w-[52px] h-7 rounded-full p-0.5 flex items-center shrink-0 cursor-pointer"
     >
       <span class="neu-theme-thumb w-6 h-6 rounded-full flex items-center justify-center">
-        ${
-          theme === 'dark'
-            ? `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`
-            : `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
-        }
+        ${theme === 'dark'
+      ? `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`
+      : `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
+    }
       </span>
     </button>
   `;
@@ -91,11 +90,10 @@ export function renderSidebar(container, state) {
           type="button"
           data-action="select-calendar"
           data-id="${escapeHtml(cal.id)}"
-          class="shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium ${
-            isActive
-              ? 'neu-task-item-active neu-text-primary'
-              : 'neu-btn neu-text-secondary'
-          }"
+          class="shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium ${isActive
+          ? 'neu-task-item-active neu-text-primary'
+          : 'neu-btn neu-text-secondary'
+        }"
         >
           <span class="w-2.5 h-2.5 rounded-full shrink-0 neu-gem ${dotClass}"></span>
           <span class="max-w-[120px] truncate">${escapeHtml(cal.name)}</span>
@@ -113,48 +111,53 @@ export function renderSidebar(container, state) {
 
       return `
         <div
-          class="group relative flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl cursor-pointer ${
-            isActive ? 'neu-task-item-active' : 'neu-task-item'
-          }"
+          class="group relative flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl cursor-pointer ${isActive ? 'neu-task-item-active' : 'neu-task-item'
+        }"
           data-action="select-calendar"
           data-id="${escapeHtml(cal.id)}"
           role="button"
           tabindex="0"
         >
-          <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <span class="w-2.5 h-2.5 rounded-full shrink-0 neu-gem ${dotClass}"></span>
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <div class="text-sm font-semibold tracking-tight truncate neu-text-primary">${escapeHtml(cal.name)}</div>
-              <div class="text-[11px] neu-text-muted tabular-nums">
-                ${report.yesCount} ${escapeHtml(cal.yesLabel.toLowerCase())} · ${report.noCount} ${escapeHtml(cal.noLabel.toLowerCase())} in ${escapeHtml(monthLabel)}
+              <div class="text-[11px] neu-text-muted tabular-nums truncate">
+                ${report.yesCount} ${escapeHtml(cal.yesLabel.toLowerCase())} · ${report.noCount} ${escapeHtml(cal.noLabel.toLowerCase())} · ${escapeHtml(monthLabel)}
               </div>
             </div>
           </div>
 
-          <div class="flex items-center gap-1 shrink-0">
-            <span class="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-lg ${
-              isActive ? 'neu-badge' : 'neu-inset-xs neu-text-secondary'
-            }">
+          <div class="flex items-center shrink-0">
+            <!-- Default: % badge pinned flush right (no hidden spacer gap) -->
+            <span class="group-hover:hidden group-focus-within:hidden text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-lg ${isActive ? 'neu-badge' : 'neu-inset-xs neu-text-secondary'
+        }">
               ${report.rateOfMarked}%
             </span>
-            <button
-              type="button"
-              data-action="edit-calendar"
-              data-id="${escapeHtml(cal.id)}"
-              title="Edit calendar"
-              class="neu-icon-btn opacity-0 group-hover:opacity-100 focus:opacity-100 p-1.5 rounded-lg"
-            >
-              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-            </button>
-            <button
-              type="button"
-              data-action="delete-calendar"
-              data-id="${escapeHtml(cal.id)}"
-              title="Delete calendar"
-              class="neu-icon-btn neu-icon-btn-danger opacity-0 group-hover:opacity-100 focus:opacity-100 p-1.5 rounded-lg"
-            >
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            </button>
+
+            <!-- Hover / Focus: compact Edit & Delete replace badge cleanly -->
+            <div class="hidden group-hover:flex group-focus-within:flex items-center gap-0.5">
+              <button
+                type="button"
+                data-action="edit-calendar"
+                data-id="${escapeHtml(cal.id)}"
+                title="Edit task"
+                aria-label="Edit ${escapeHtml(cal.name)}"
+                class="neu-icon-btn p-1.5 rounded-lg"
+              >
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button
+                type="button"
+                data-action="delete-calendar"
+                data-id="${escapeHtml(cal.id)}"
+                title="Delete task"
+                aria-label="Delete ${escapeHtml(cal.name)}"
+                class="neu-icon-btn neu-icon-btn-danger p-1.5 rounded-lg"
+              >
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
           </div>
         </div>
       `;
@@ -179,9 +182,8 @@ export function renderSidebar(container, state) {
       </div>
 
       <div class="flex items-center gap-2">
-        ${
-          calendars.length > 0
-            ? `<button
+        ${calendars.length > 0
+      ? `<button
                  type="button"
                  data-action="open-create-modal"
                  class="lg:hidden neu-btn-primary inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium"
@@ -191,8 +193,18 @@ export function renderSidebar(container, state) {
                  </svg>
                  New
                </button>`
-            : ''
-        }
+      : ''
+    }
+
+        <button
+          type="button"
+          data-action="open-settings-modal"
+          aria-label="Settings"
+          title="Settings — Colors & Backup"
+          class="lg:hidden neu-btn w-8 h-8 rounded-xl flex items-center justify-center neu-text-secondary shrink-0"
+        >
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
 
         <button
           type="button"
@@ -211,12 +223,11 @@ export function renderSidebar(container, state) {
     </div>
 
     <!-- Mobile Horizontal Calendar Switcher (hidden when empty) -->
-    ${
-      calendars.length > 0
-        ? `<div class="lg:hidden flex items-center gap-2.5 overflow-x-auto no-scrollbar px-3.5 pt-2 pb-3.5">
+    ${calendars.length > 0
+      ? `<div class="lg:hidden flex items-center gap-2.5 overflow-x-auto no-scrollbar px-3.5 pt-2 pb-3.5">
              ${mobilePillsHtml}
            </div>`
-        : ''
+      : ''
     }
 
     <!-- Desktop Vertical Task List (Scrollable middle region with shadow clearance) -->
@@ -235,13 +246,12 @@ export function renderSidebar(container, state) {
       </div>
 
       <div class="flex-1 min-h-0 overflow-y-auto px-2 py-2 space-y-2.5">
-        ${
-          calendars.length > 0
-            ? desktopItemsHtml
-            : `<div class="neu-inset-sm px-4 py-7 text-center rounded-2xl">
+        ${calendars.length > 0
+      ? desktopItemsHtml
+      : `<div class="neu-inset-sm px-4 py-7 text-center rounded-2xl">
                  <p class="text-xs neu-text-muted">No tasks created yet.</p>
                </div>`
-        }
+    }
       </div>
     </div>
 
@@ -258,29 +268,41 @@ export function renderSidebar(container, state) {
         Create New Task
       </button>
 
-      <button
-        type="button"
-        data-action="open-profile-modal"
-        class="neu-btn w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-left"
-      >
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="neu-avatar-frame w-9 h-9 rounded-xl shrink-0 flex items-center justify-center">
-            <div class="neu-avatar-inner w-full h-full rounded-[10px] overflow-hidden flex items-center justify-center">
-              ${avatarSmallHtml}
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          data-action="open-profile-modal"
+          class="neu-btn flex-1 min-w-0 flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left"
+        >
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="neu-avatar-frame w-9 h-9 rounded-xl shrink-0 flex items-center justify-center">
+              <div class="neu-avatar-inner w-full h-full rounded-[10px] overflow-hidden flex items-center justify-center">
+                ${avatarSmallHtml}
+              </div>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold neu-text-primary truncate">
+                ${escapeHtml(profileName || 'Set up profile')}
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px] neu-text-muted truncate mt-0.5">
+                <span class="neu-sync-dot ${syncDotClass}"></span>
+                <span class="truncate">${escapeHtml(syncSubLabel)}</span>
+              </div>
             </div>
           </div>
-          <div class="min-w-0">
-            <div class="text-xs font-semibold neu-text-primary truncate">
-              ${escapeHtml(profileName || 'Set up profile')}
-            </div>
-            <div class="flex items-center gap-1.5 text-[11px] neu-text-muted truncate mt-0.5">
-              <span class="neu-sync-dot ${syncDotClass}"></span>
-              <span class="truncate">${escapeHtml(syncSubLabel)}</span>
-            </div>
-          </div>
-        </div>
-        <i data-lucide="pencil" class="w-3.5 h-3.5 neu-text-muted shrink-0"></i>
-      </button>
+          <i data-lucide="pencil" class="w-3.5 h-3.5 neu-text-muted shrink-0"></i>
+        </button>
+
+        <button
+          type="button"
+          data-action="open-settings-modal"
+          aria-label="Settings"
+          title="Settings — Colors & Backup"
+          class="neu-btn w-11 h-[52px] rounded-xl flex items-center justify-center neu-text-secondary shrink-0"
+        >
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
     </div>
   `;
 }

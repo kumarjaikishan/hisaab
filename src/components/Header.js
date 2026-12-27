@@ -1,5 +1,11 @@
+import { CALENDAR_COLORS } from '../state/store.js';
 import { formatMonthYear, getTodayParts } from '../utils/date.js';
 import { escapeHtml } from '../utils/html.js';
+
+function getColorDot(colorId) {
+  const found = CALENDAR_COLORS.find((c) => c.id === colorId);
+  return found ? found.dot : 'bg-zinc-700 dark:bg-zinc-300';
+}
 
 export function renderHeader(container, state) {
   const { activeCalendar, viewYear, viewMonthIndex } = state;
@@ -17,12 +23,12 @@ export function renderHeader(container, state) {
         <div class="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
-            data-action="import-data"
-            title="Import tasks from JSON"
+            data-action="open-settings-modal"
+            title="Colors & backup settings"
             class="neu-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold neu-text-secondary"
           >
-            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-            <span>Import</span>
+            <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+            <span>Settings</span>
           </button>
           <button
             type="button"
@@ -45,42 +51,22 @@ export function renderHeader(container, state) {
 
   container.innerHTML = `
     <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
-      <!-- Top/Left: Active Calendar Title & Quick Actions -->
+      <!-- Top/Left: Active Calendar Title (clean, no duplicate Edit/Delete clutter) -->
       <div class="flex items-start justify-between gap-3 min-w-0">
         <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-2 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0 neu-gem ${getColorDot(activeCalendar.color)}"></span>
             <h2 class="text-base sm:text-lg font-semibold tracking-tight neu-text-primary truncate">
               ${escapeHtml(activeCalendar.name)}
             </h2>
-            <button
-              type="button"
-              data-action="edit-calendar"
-              data-id="${escapeHtml(activeCalendar.id)}"
-              title="Edit task"
-              class="hidden sm:inline-flex neu-btn items-center gap-1 text-[11px] font-semibold neu-text-secondary px-2.5 py-1 rounded-lg shrink-0"
-            >
-              <i data-lucide="pencil" class="w-3 h-3"></i>
-              Edit
-            </button>
-            <button
-              type="button"
-              data-action="delete-calendar"
-              data-id="${escapeHtml(activeCalendar.id)}"
-              title="Delete this calendar"
-              class="hidden sm:inline-flex neu-btn-danger items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg shrink-0"
-            >
-              <i data-lucide="trash-2" class="w-3 h-3"></i>
-              Delete
-            </button>
           </div>
-          ${
-            activeCalendar.description
-              ? `<p class="text-xs neu-text-muted truncate mt-0.5">${escapeHtml(activeCalendar.description)}</p>`
-              : `<p class="hidden sm:block text-xs neu-text-muted mt-0.5">Tap any date tile to mark or clear</p>`
-          }
+          ${activeCalendar.description
+      ? `<p class="text-xs neu-text-muted truncate mt-0.5 pl-5">${escapeHtml(activeCalendar.description)}</p>`
+      : `<p class="hidden sm:block text-xs neu-text-muted mt-0.5 pl-5">Tap any date tile to mark or clear</p>`
+    }
         </div>
 
-        <!-- Mobile: single clean Edit button (Delete lives safely inside Edit Task modal) -->
+        <!-- Mobile: single quiet Edit button (Delete lives safely inside Edit Task modal) -->
         <button
           type="button"
           data-action="edit-calendar"
@@ -128,26 +114,6 @@ export function renderHeader(container, state) {
           class="neu-btn px-3.5 py-2 sm:py-2 rounded-xl text-xs font-semibold neu-text-primary"
         >
           Today
-        </button>
-
-        <button
-          type="button"
-          data-action="import-data"
-          title="Import tasks from JSON"
-          class="neu-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold neu-text-secondary"
-        >
-          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Import</span>
-        </button>
-
-        <button
-          type="button"
-          data-action="export-data"
-          title="Export all tasks as JSON"
-          class="neu-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold neu-text-secondary"
-        >
-          <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Export</span>
         </button>
       </div>
     </div>

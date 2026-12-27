@@ -100,13 +100,12 @@ export function renderProfileModal(container, state) {
             ${escapeHtml(syncBadgeText)}
           </span>
         </div>
-        ${
-          syncError
-            ? `<p class="text-[11px] neu-text-no leading-relaxed">${escapeHtml(syncError)}</p>`
-            : `<p class="text-[11px] neu-text-muted leading-relaxed">
+        ${syncError
+      ? `<p class="text-[11px] neu-text-no leading-relaxed">${escapeHtml(syncError)}</p>`
+      : `<p class="text-[11px] neu-text-muted leading-relaxed">
                  ${localCount} task${localCount === 1 ? '' : 's'} synced automatically with your account.
                </p>`
-        }
+    }
         <div class="grid grid-cols-2 gap-2.5">
           <button
             type="button"
@@ -135,18 +134,16 @@ export function renderProfileModal(container, state) {
             <span class="text-xs font-semibold neu-text-primary">Cloud Sync (Firebase)</span>
           </div>
           <p class="text-[11px] neu-text-muted mt-1 leading-relaxed">
-            ${
-              localCount > 0
-                ? `You have <strong class="neu-text-primary font-semibold">${localCount} existing task${localCount === 1 ? '' : 's'}</strong> on this device. Sign in with Google to safely back them up and merge them into your account — nothing will be lost.`
-                : 'Sign in with Google to sync all tasks and history automatically across your phone and laptop.'
-            }
+            ${localCount > 0
+      ? `You have <strong class="neu-text-primary font-semibold">${localCount} existing task${localCount === 1 ? '' : 's'}</strong> on this device. Sign in with Google to safely back them up and merge them into your account — nothing will be lost.`
+      : 'Sign in with Google to sync all tasks and history automatically across your phone and laptop.'
+    }
           </p>
         </div>
-        ${
-          syncError
-            ? `<p class="text-[11px] neu-text-no leading-relaxed">${escapeHtml(syncError)}</p>`
-            : ''
-        }
+        ${syncError
+      ? `<p class="text-[11px] neu-text-no leading-relaxed">${escapeHtml(syncError)}</p>`
+      : ''
+    }
         <button
           type="button"
           data-action="google-sign-in"
@@ -200,13 +197,12 @@ export function renderProfileModal(container, state) {
                 id="profile-avatar-preview"
                 class="neu-avatar-inner w-full h-full rounded-[14px] overflow-hidden flex items-center justify-center text-sm font-semibold neu-text-primary"
               >
-                ${
-                  avatarVal
-                    ? `<img src="${escapeHtml(avatarVal)}" alt="Profile" class="w-full h-full object-cover" />`
-                    : initials
-                      ? `<span>${escapeHtml(initials)}</span>`
-                      : `<i data-lucide="user" class="w-6 h-6 neu-text-muted"></i>`
-                }
+                ${avatarVal
+      ? `<img src="${escapeHtml(avatarVal)}" alt="Profile" class="w-full h-full object-cover" />`
+      : initials
+        ? `<span>${escapeHtml(initials)}</span>`
+        : `<i data-lucide="user" class="w-6 h-6 neu-text-muted"></i>`
+    }
               </div>
             </div>
 

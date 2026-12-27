@@ -88,17 +88,17 @@
     0 6px 16px rgba(163, 177, 198, 0.36),
     inset 0 -1px 0 rgba(255, 255, 255, 0.5);
 
-  /* Primary molded accent (deep slate in light mode) */
-  --neu-accent-bg: linear-gradient(145deg, #323c4e, #1b222e);
-  --neu-accent-bg-hover: linear-gradient(145deg, #3c485d, #222b3a);
-  --neu-accent-fg: #f5f7fb;
+  /* Primary molded accent (Webnex orange gradient) */
+  --neu-accent-bg: linear-gradient(145deg, #ff8e42, #f2541b);
+  --neu-accent-bg-hover: linear-gradient(145deg, #ff9d5c, #fa6328);
+  --neu-accent-fg: #ffffff;
   --neu-accent-shadow:
-    4px 4px 10px rgba(114, 128, 150, 0.55),
-    -3px -3px 8px rgba(255, 255, 255, 0.8),
-    inset 1px 1px 1px rgba(255, 255, 255, 0.18);
+    4px 4px 12px rgba(234, 88, 12, 0.34),
+    -3px -3px 8px rgba(255, 255, 255, 0.85),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.38);
   --neu-accent-shadow-pressed:
-    inset 3px 3px 6px rgba(8, 12, 18, 0.65),
-    inset -2px -2px 5px rgba(90, 106, 130, 0.3);
+    inset 3px 3px 6px rgba(154, 42, 6, 0.55),
+    inset -2px -2px 5px rgba(255, 190, 140, 0.32);
 
   /* Semantic Emerald (Yes) */
   --neu-yes-text: #047857;
@@ -134,8 +134,8 @@
   --neu-amber-text: #b45309;
 
   /* Today & Focus */
-  --neu-today-ring: #283242;
-  --neu-focus-ring: #334155;
+  --neu-today-ring: #f2541b;
+  --neu-focus-ring: #f97316;
   --neu-backdrop: rgba(31, 39, 53, 0.36);
   --neu-empty-dot: rgba(128, 143, 165, 0.42);
   --neu-empty-dot-hover: rgba(88, 102, 124, 0.7);
@@ -221,17 +221,18 @@ html.dark {
     0 6px 18px rgba(10, 12, 16, 0.46),
     inset 0 -1px 0 rgba(255, 255, 255, 0.045);
 
-  /* Primary molded accent (cool brushed silver in dark mode) */
-  --neu-accent-bg: linear-gradient(145deg, #f0f4f9, #cbd4e1);
-  --neu-accent-bg-hover: linear-gradient(145deg, #ffffff, #d7e0ec);
-  --neu-accent-fg: #181e28;
+  /* Primary molded accent (Webnex orange gradient) */
+  --neu-accent-bg: linear-gradient(145deg, #ff8c3e, #ea4c14);
+  --neu-accent-bg-hover: linear-gradient(145deg, #ff9e5a, #f95e25);
+  --neu-accent-fg: #ffffff;
   --neu-accent-shadow:
-    4px 4px 10px rgba(10, 12, 16, 0.65),
-    -3px -3px 8px rgba(72, 80, 94, 0.42),
-    inset 1px 1px 1px rgba(255, 255, 255, 0.65);
+    4px 4px 14px rgba(10, 12, 16, 0.7),
+    0 4px 14px rgba(242, 84, 27, 0.28),
+    -2px -2px 7px rgba(72, 80, 94, 0.34),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.35);
   --neu-accent-shadow-pressed:
-    inset 3px 3px 6px rgba(120, 134, 155, 0.55),
-    inset -2px -2px 5px rgba(255, 255, 255, 0.8);
+    inset 3px 3px 6px rgba(138, 34, 4, 0.62),
+    inset -2px -2px 5px rgba(255, 178, 120, 0.28);
 
   /* Semantic Emerald (Yes) */
   --neu-yes-text: #4ade9a;
@@ -267,8 +268,8 @@ html.dark {
   --neu-amber-text: #fbbf24;
 
   /* Today & Focus */
-  --neu-today-ring: #dce4f0;
-  --neu-focus-ring: #cbd5e1;
+  --neu-today-ring: #ff7a2f;
+  --neu-focus-ring: #ff8a3d;
   --neu-backdrop: rgba(10, 12, 16, 0.64);
   --neu-empty-dot: rgba(148, 163, 184, 0.26);
   --neu-empty-dot-hover: rgba(186, 198, 214, 0.55);
@@ -277,6 +278,280 @@ html.dark {
   /* Danger soft button */
   --neu-danger-text: #fb7185;
   --neu-danger-hover-bg: linear-gradient(145deg, #3e252c, #2f1b21);
+}
+
+/* ==========================================================================
+   ACCENT COLOR THEMES (LIGHT & DARK)
+   ========================================================================== */
+
+/* Classic Slate (original default) */
+html[data-accent="slate"] {
+  --neu-accent-bg: linear-gradient(145deg, #323c4e, #1b222e);
+  --neu-accent-bg-hover: linear-gradient(145deg, #3c485d, #222b3a);
+  --neu-accent-fg: #f5f7fb;
+  --neu-accent-shadow:
+    4px 4px 10px rgba(114, 128, 150, 0.55),
+    -3px -3px 8px rgba(255, 255, 255, 0.8),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.18);
+  --neu-accent-shadow-pressed:
+    inset 3px 3px 6px rgba(8, 12, 18, 0.65),
+    inset -2px -2px 5px rgba(90, 106, 130, 0.3);
+  --neu-today-ring: #283242;
+  --neu-focus-ring: #334155;
+}
+
+html.dark[data-accent="slate"] {
+  --neu-accent-bg: linear-gradient(145deg, #f0f4f9, #cbd4e1);
+  --neu-accent-bg-hover: linear-gradient(145deg, #ffffff, #d7e0ec);
+  --neu-accent-fg: #181e28;
+  --neu-accent-shadow:
+    4px 4px 10px rgba(10, 12, 16, 0.65),
+    -3px -3px 8px rgba(72, 80, 94, 0.42),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.65);
+  --neu-accent-shadow-pressed:
+    inset 3px 3px 6px rgba(120, 134, 155, 0.55),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.8);
+  --neu-today-ring: #dce4f0;
+  --neu-focus-ring: #cbd5e1;
+}
+
+/* Ocean (Royal Blue gradient) */
+html[data-accent="ocean"] {
+  --neu-accent-bg: linear-gradient(145deg, #3b82f6, #1d4ed8);
+  --neu-accent-bg-hover: linear-gradient(145deg, #60a5fa, #2563eb);
+  --neu-accent-fg: #ffffff;
+  --neu-accent-shadow:
+    4px 4px 12px rgba(29, 78, 216, 0.34),
+    -3px -3px 8px rgba(255, 255, 255, 0.85),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.35);
+  --neu-accent-shadow-pressed:
+    inset 3px 3px 6px rgba(23, 55, 148, 0.58),
+    inset -2px -2px 5px rgba(147, 197, 253, 0.32);
+  --neu-today-ring: #1d4ed8;
+  --neu-focus-ring: #3b82f6;
+}
+
+html.dark[data-accent="ocean"] {
+  --neu-accent-shadow:
+    4px 4px 14px rgba(10, 12, 16, 0.7),
+    0 4px 14px rgba(59, 130, 246, 0.3),
+    -2px -2px 7px rgba(72, 80, 94, 0.34),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.32);
+  --neu-today-ring: #60a5fa;
+  --neu-focus-ring: #60a5fa;
+}
+
+/* Forest (Royal Emerald gradient) */
+html[data-accent="emerald"] {
+  --neu-accent-bg: linear-gradient(145deg, #10b981, #047857);
+  --neu-accent-bg-hover: linear-gradient(145deg, #34d399, #059669);
+  --neu-accent-fg: #ffffff;
+  --neu-accent-shadow:
+    4px 4px 12px rgba(4, 120, 87, 0.34),
+    -3px -3px 8px rgba(255, 255, 255, 0.85),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.35);
+  --neu-accent-shadow-pressed:
+    inset 3px 3px 6px rgba(6, 78, 59, 0.58),
+    inset -2px -2px 5px rgba(110, 231, 183, 0.28);
+  --neu-today-ring: #047857;
+  --neu-focus-ring: #10b981;
+}
+
+html.dark[data-accent="emerald"] {
+  --neu-accent-shadow:
+    4px 4px 14px rgba(10, 12, 16, 0.7),
+    0 4px 14px rgba(16, 185, 129, 0.28),
+    -2px -2px 7px rgba(72, 80, 94, 0.34),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.3);
+  --neu-today-ring: #34d399;
+  --neu-focus-ring: #34d399;
+}
+
+/* Ruby (Royal Crimson gradient) */
+html[data-accent="crimson"] {
+  --neu-accent-bg: linear-gradient(145deg, #f43f5e, #be123c);
+  --neu-accent-bg-hover: linear-gradient(145deg, #fb7185, #e11d48);
+  --neu-accent-fg: #ffffff;
+  --neu-accent-shadow:
+    4px 4px 12px rgba(190, 18, 60, 0.34),
+    -3px -3px 8px rgba(255, 255, 255, 0.85),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.35);
+  --neu-accent-shadow-pressed:
+    inset 3px 3px 6px rgba(136, 19, 55, 0.58),
+    inset -2px -2px 5px rgba(253, 164, 175, 0.28);
+  --neu-today-ring: #be123c;
+  --neu-focus-ring: #f43f5e;
+}
+
+html.dark[data-accent="crimson"] {
+  --neu-accent-shadow:
+    4px 4px 14px rgba(10, 12, 16, 0.7),
+    0 4px 14px rgba(244, 63, 94, 0.28),
+    -2px -2px 7px rgba(72, 80, 94, 0.34),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.3);
+  --neu-today-ring: #fb7185;
+  --neu-focus-ring: #fb7185;
+}
+
+/* Royal Gold (Antique Gold gradient) */
+html[data-accent="royal-gold"] {
+  --neu-accent-bg: linear-gradient(145deg, #e0ad48, #9a6b16);
+  --neu-accent-bg-hover: linear-gradient(145deg, #ebb955, #b07a19);
+  --neu-accent-fg: #ffffff;
+  --neu-accent-shadow:
+    4px 4px 12px rgba(154, 107, 22, 0.36),
+    -3px -3px 8px rgba(255, 255, 255, 0.85),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.38);
+  --neu-accent-shadow-pressed:
+    inset 3px 3px 6px rgba(102, 68, 10, 0.58),
+    inset -2px -2px 5px rgba(250, 224, 150, 0.32);
+  --neu-today-ring: #9a6b16;
+  --neu-focus-ring: #d9a441;
+}
+
+html.dark[data-accent="royal-gold"] {
+  --neu-accent-shadow:
+    4px 4px 14px rgba(10, 12, 16, 0.7),
+    0 4px 14px rgba(224, 173, 72, 0.28),
+    -2px -2px 7px rgba(72, 80, 94, 0.34),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.32);
+  --neu-today-ring: #e0ad48;
+  --neu-focus-ring: #e0ad48;
+}
+
+/* Velvet (Royal Plum gradient) */
+html[data-accent="plum"] {
+  --neu-accent-bg: linear-gradient(145deg, #9d4edd, #5a189a);
+  --neu-accent-bg-hover: linear-gradient(145deg, #b067eb, #6c22b5);
+  --neu-accent-fg: #ffffff;
+  --neu-accent-shadow:
+    4px 4px 12px rgba(90, 24, 154, 0.36),
+    -3px -3px 8px rgba(255, 255, 255, 0.85),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.32);
+  --neu-accent-shadow-pressed:
+    inset 3px 3px 6px rgba(59, 12, 104, 0.62),
+    inset -2px -2px 5px rgba(216, 180, 254, 0.28);
+  --neu-today-ring: #5a189a;
+  --neu-focus-ring: #9d4edd;
+}
+
+html.dark[data-accent="plum"] {
+  --neu-accent-shadow:
+    4px 4px 14px rgba(10, 12, 16, 0.7),
+    0 4px 14px rgba(157, 78, 221, 0.32),
+    -2px -2px 7px rgba(72, 80, 94, 0.34),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.28);
+  --neu-today-ring: #c084fc;
+  --neu-focus-ring: #c084fc;
+}
+
+/* Solid Royal Navy */
+html[data-accent="navy"] {
+  --neu-accent-bg: #1e3a5f;
+  --neu-accent-bg-hover: #264875;
+  --neu-accent-fg: #ffffff;
+  --neu-accent-shadow:
+    4px 4px 12px rgba(30, 58, 95, 0.35),
+    -3px -3px 8px rgba(255, 255, 255, 0.85),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.22);
+  --neu-accent-shadow-pressed:
+    inset 3px 3px 6px rgba(12, 26, 46, 0.65),
+    inset -2px -2px 5px rgba(120, 160, 210, 0.22);
+  --neu-today-ring: #1e3a5f;
+  --neu-focus-ring: #2563eb;
+}
+
+html.dark[data-accent="navy"] {
+  --neu-accent-bg: #2f5b8e;
+  --neu-accent-bg-hover: #3a6ca6;
+  --neu-accent-shadow:
+    4px 4px 14px rgba(10, 12, 16, 0.7),
+    0 4px 14px rgba(47, 91, 142, 0.28),
+    -2px -2px 7px rgba(72, 80, 94, 0.34),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.24);
+  --neu-today-ring: #60a5fa;
+  --neu-focus-ring: #60a5fa;
+}
+
+/* Solid Royal Burgundy */
+html[data-accent="burgundy"] {
+  --neu-accent-bg: #7f1d1d;
+  --neu-accent-bg-hover: #991b1b;
+  --neu-accent-fg: #ffffff;
+  --neu-accent-shadow:
+    4px 4px 12px rgba(127, 29, 29, 0.34),
+    -3px -3px 8px rgba(255, 255, 255, 0.85),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.22);
+  --neu-accent-shadow-pressed:
+    inset 3px 3px 6px rgba(69, 10, 10, 0.65),
+    inset -2px -2px 5px rgba(220, 120, 120, 0.22);
+  --neu-today-ring: #7f1d1d;
+  --neu-focus-ring: #b91c1c;
+}
+
+html.dark[data-accent="burgundy"] {
+  --neu-accent-bg: #a82424;
+  --neu-accent-bg-hover: #c02c2c;
+  --neu-accent-shadow:
+    4px 4px 14px rgba(10, 12, 16, 0.7),
+    0 4px 14px rgba(168, 36, 36, 0.3),
+    -2px -2px 7px rgba(72, 80, 94, 0.34),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.24);
+  --neu-today-ring: #f87171;
+  --neu-focus-ring: #f87171;
+}
+
+/* Solid Refined Teal */
+html[data-accent="teal"] {
+  --neu-accent-bg: #0f766e;
+  --neu-accent-bg-hover: #115e59;
+  --neu-accent-fg: #ffffff;
+  --neu-accent-shadow:
+    4px 4px 12px rgba(15, 118, 110, 0.34),
+    -3px -3px 8px rgba(255, 255, 255, 0.85),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.25);
+  --neu-accent-shadow-pressed:
+    inset 3px 3px 6px rgba(8, 60, 56, 0.62),
+    inset -2px -2px 5px rgba(94, 234, 212, 0.22);
+  --neu-today-ring: #0f766e;
+  --neu-focus-ring: #14b8a6;
+}
+
+html.dark[data-accent="teal"] {
+  --neu-accent-bg: #14968c;
+  --neu-accent-bg-hover: #18afa3;
+  --neu-accent-shadow:
+    4px 4px 14px rgba(10, 12, 16, 0.7),
+    0 4px 14px rgba(20, 150, 140, 0.3),
+    -2px -2px 7px rgba(72, 80, 94, 0.34),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.25);
+  --neu-today-ring: #2dd4bf;
+  --neu-focus-ring: #2dd4bf;
+}
+
+/* Accent swatch button inside Profile & Theme modal */
+.neu-accent-swatch {
+  background: var(--neu-surface);
+  color: var(--neu-text-secondary);
+  box-shadow: var(--neu-raised-xs);
+  border: 1px solid var(--neu-border-rim);
+  transition: box-shadow 140ms ease, background 140ms ease, color 140ms ease, transform 100ms ease;
+}
+
+.neu-accent-swatch:hover {
+  background: var(--neu-surface-hover);
+  color: var(--neu-text-primary);
+}
+
+.neu-accent-swatch:active {
+  transform: scale(0.97);
+}
+
+.neu-accent-swatch-active {
+  background: var(--neu-surface-inset);
+  color: var(--neu-text-primary);
+  box-shadow: var(--neu-inset-sm);
+  border-color: var(--neu-focus-ring);
 }
 
 /* ==========================================================================
@@ -648,7 +923,7 @@ html.dark .neu-modal {
   transition: box-shadow 140ms ease, background 140ms ease, color 140ms ease;
 }
 
-.peer:checked + .neu-color-chip {
+.peer:checked+.neu-color-chip {
   background: var(--neu-surface-inset);
   box-shadow: var(--neu-inset-sm);
   color: var(--neu-text-primary);
@@ -859,8 +1134,17 @@ html.dark .neu-theme-thumb {
    ========================================================================== */
 
 @keyframes neuPulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.88); }
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.45;
+    transform: scale(0.88);
+  }
 }
 
 .neu-sync-dot {
@@ -911,10 +1195,15 @@ html.dark .neu-theme-thumb {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tactile scrollbar */
+/* Thin tactile scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(130, 144, 166, 0.35) transparent;
+}
+
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 4px;
+  height: 4px;
 }
 
 ::-webkit-scrollbar-track {
@@ -927,7 +1216,7 @@ html.dark .neu-theme-thumb {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(130, 144, 166, 0.55);
+  background: rgba(130, 144, 166, 0.58);
 }
 
 button,
@@ -951,6 +1240,7 @@ button,
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -961,6 +1251,7 @@ button,
     opacity: 0;
     transform: translateY(10px) scale(0.98);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);

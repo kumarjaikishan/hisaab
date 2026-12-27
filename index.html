@@ -33,6 +33,10 @@
         if (localStorage.getItem('cadence_theme_v1') === 'dark') {
           document.documentElement.classList.add('dark');
         }
+        var savedAccent = localStorage.getItem('hisaab_accent_v1');
+        if (savedAccent) {
+          document.documentElement.dataset.accent = savedAccent;
+        }
       } catch (e) {}
     </script>
     <link rel="stylesheet" href="./src/styles/app.css" />
@@ -42,7 +46,7 @@
       <!-- Sidebar / Mobile Top Switcher Mount -->
       <aside
         id="sidebar-root"
-        class="neu-sidebar w-full lg:w-72 xl:w-80 shrink-0 lg:sticky lg:top-0 lg:h-screen lg:max-h-screen flex flex-col"
+        class="neu-sidebar w-full lg:w-64 xl:w-72 shrink-0 lg:sticky lg:top-0 lg:h-screen lg:max-h-screen flex flex-col"
       ></aside>
 
       <!-- Main Workspace -->
@@ -50,13 +54,13 @@
         <!-- Header Mount -->
         <header
           id="header-root"
-          class="neu-header px-3 sm:px-6 py-3 sm:py-4"
+          class="neu-header px-3 sm:px-6 py-3 sm:py-3.5"
         ></header>
 
         <!-- Content Grid: Full Calendar + Live Monthly Report -->
-        <div class="flex-1 p-4 sm:p-6 lg:p-7 grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-7 items-start max-w-[1600px] w-full mx-auto">
+        <div class="flex-1 p-4 sm:p-5 lg:p-6 grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5 items-start max-w-[1600px] w-full mx-auto">
           <section id="calendar-root" class="xl:col-span-8 min-w-0"></section>
-          <aside id="report-root" class="xl:col-span-4 min-w-0 space-y-5 sm:space-y-6"></aside>
+          <aside id="report-root" class="xl:col-span-4 min-w-0 space-y-4 sm:space-y-5"></aside>
         </div>
       </main>
     </div>
@@ -65,6 +69,7 @@
     <div id="modal-root"></div>
     <div id="day-modal-root"></div>
     <div id="profile-modal-root"></div>
+    <div id="settings-modal-root"></div>
     <div id="confirm-modal-root"></div>
 
     <!-- Toast / Feedback Mount -->

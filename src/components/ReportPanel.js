@@ -68,97 +68,97 @@ export function renderReportPanel(container, state) {
 
   container.innerHTML = `
     <!-- Monthly Report Header & Debossed KPI Wells -->
-    <div class="neu-card rounded-3xl p-5 space-y-5">
-      <div class="flex items-start justify-between gap-2">
-        <div>
+    <div class="neu-card rounded-3xl p-4 sm:p-5 space-y-4 sm:space-y-5 min-w-0">
+      <div class="flex flex-wrap items-start justify-between gap-2 min-w-0">
+        <div class="min-w-0">
           <span class="text-[11px] font-semibold uppercase tracking-wider neu-text-muted">
             Monthly Report
           </span>
-          <h3 class="text-base font-semibold tracking-tight neu-text-primary mt-0.5">
+          <h3 class="text-base font-semibold tracking-tight neu-text-primary mt-0.5 truncate">
             ${escapeHtml(monthLabel)}
           </h3>
         </div>
-        <span class="neu-inset-xs text-[11px] font-semibold tabular-nums px-2.5 py-1 rounded-xl neu-text-secondary">
-          ${report.elapsedDays}/${report.totalDays} days elapsed
+        <span class="neu-inset-xs text-[11px] font-semibold tabular-nums px-2.5 py-1 rounded-xl neu-text-secondary whitespace-nowrap shrink-0">
+          ${report.elapsedDays}/${report.totalDays} elapsed
         </span>
       </div>
 
       <!-- 2x2 Debossed Metric Wells -->
-      <div class="grid grid-cols-2 gap-3">
-        <div class="neu-inset-yes p-3.5 rounded-2xl">
-          <div class="flex items-center gap-1.5 text-[11px] font-semibold neu-text-secondary">
-            <span class="neu-badge-solid-yes inline-flex items-center justify-center w-4 h-4 rounded-md">
+      <div class="grid grid-cols-2 gap-2.5 sm:gap-3 min-w-0">
+        <div class="neu-inset-yes p-3 rounded-2xl min-w-0">
+          <div class="flex items-center gap-1.5 text-[11px] font-semibold neu-text-secondary truncate">
+            <span class="neu-badge-solid-yes inline-flex items-center justify-center w-4 h-4 rounded-md shrink-0">
               <i data-lucide="check" class="w-2.5 h-2.5 stroke-[3]"></i>
             </span>
-            ${escapeHtml(yesLabel)} Days
+            <span class="truncate">${escapeHtml(yesLabel)} Days</span>
           </div>
-          <div class="mt-2 flex items-baseline gap-1.5">
-            <span class="text-2xl font-semibold tracking-tight tabular-nums neu-text-yes">
+          <div class="mt-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+            <span class="text-xl sm:text-2xl font-semibold tracking-tight tabular-nums neu-text-yes">
               ${report.yesCount}
             </span>
-            <span class="text-[11px] neu-text-muted tabular-nums">
+            <span class="text-[10px] sm:text-[11px] neu-text-muted tabular-nums">
               / ${report.isCurrentMonth ? report.elapsedDays : report.totalDays} ${report.isCurrentMonth ? 'till date' : ''}
             </span>
           </div>
           ${
             report.isCurrentMonth
-              ? `<div class="mt-1 text-[11px] neu-text-muted tabular-nums">
-                   ${report.yesCount} / ${report.totalDays} total monthly
+              ? `<div class="mt-1 text-[10px] sm:text-[11px] neu-text-muted tabular-nums truncate">
+                   ${report.yesCount}/${report.totalDays} month
                  </div>`
               : ''
           }
         </div>
 
-        <div class="neu-inset-no p-3.5 rounded-2xl">
-          <div class="flex items-center gap-1.5 text-[11px] font-semibold neu-text-secondary">
-            <span class="neu-badge-solid-no inline-flex items-center justify-center w-4 h-4 rounded-md">
+        <div class="neu-inset-no p-3 rounded-2xl min-w-0">
+          <div class="flex items-center gap-1.5 text-[11px] font-semibold neu-text-secondary truncate">
+            <span class="neu-badge-solid-no inline-flex items-center justify-center w-4 h-4 rounded-md shrink-0">
               <i data-lucide="x" class="w-2.5 h-2.5 stroke-[3]"></i>
             </span>
-            ${escapeHtml(noLabel)} Days
+            <span class="truncate">${escapeHtml(noLabel)} Days</span>
           </div>
-          <div class="mt-2 flex items-baseline gap-1.5">
-            <span class="text-2xl font-semibold tracking-tight tabular-nums neu-text-no">
+          <div class="mt-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+            <span class="text-xl sm:text-2xl font-semibold tracking-tight tabular-nums neu-text-no">
               ${report.noCount}
             </span>
-            <span class="text-[11px] neu-text-muted tabular-nums">
+            <span class="text-[10px] sm:text-[11px] neu-text-muted tabular-nums">
               / ${report.isCurrentMonth ? report.elapsedDays : report.totalDays} ${report.isCurrentMonth ? 'till date' : 'missed'}
             </span>
           </div>
           ${
             report.isCurrentMonth
-              ? `<div class="mt-1 text-[11px] neu-text-muted tabular-nums">
-                   ${report.noCount} / ${report.totalDays} total monthly
+              ? `<div class="mt-1 text-[10px] sm:text-[11px] neu-text-muted tabular-nums truncate">
+                   ${report.noCount}/${report.totalDays} month
                  </div>`
               : ''
           }
         </div>
 
-        <div class="neu-inset-sm p-3.5 rounded-2xl">
-          <div class="text-[11px] font-semibold neu-text-muted">
-            Completion Rate
+        <div class="neu-inset-sm p-3 rounded-2xl min-w-0">
+          <div class="text-[11px] font-semibold neu-text-muted truncate">
+            Completion
           </div>
-          <div class="mt-2 flex items-baseline gap-1.5">
-            <span class="text-2xl font-semibold tracking-tight tabular-nums neu-text-primary">
+          <div class="mt-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+            <span class="text-xl sm:text-2xl font-semibold tracking-tight tabular-nums neu-text-primary">
               ${report.isCurrentMonth ? report.rateOfElapsed : report.rateOfMarked}%
             </span>
-            <span class="text-[11px] neu-text-muted tabular-nums">
-              ${report.isCurrentMonth ? 'till date' : 'of marked'}
+            <span class="text-[10px] sm:text-[11px] neu-text-muted tabular-nums">
+              ${report.isCurrentMonth ? 'till date' : 'marked'}
             </span>
           </div>
-          <div class="mt-1 text-[11px] neu-text-muted tabular-nums">
-            ${report.rateOfMonth}% of ${report.totalDays}d month
+          <div class="mt-1 text-[10px] sm:text-[11px] neu-text-muted tabular-nums truncate">
+            ${report.rateOfMonth}% of ${report.totalDays}d
           </div>
         </div>
 
-        <div class="neu-inset-sm p-3.5 rounded-2xl">
-          <div class="text-[11px] font-semibold neu-text-muted">
+        <div class="neu-inset-sm p-3 rounded-2xl min-w-0">
+          <div class="text-[11px] font-semibold neu-text-muted truncate">
             Current Streak
           </div>
-          <div class="mt-2 flex items-baseline gap-1.5">
-            <span class="text-2xl font-semibold tracking-tight tabular-nums neu-text-primary">
+          <div class="mt-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+            <span class="text-xl sm:text-2xl font-semibold tracking-tight tabular-nums neu-text-primary">
               ${report.currentStreak}d
             </span>
-            <span class="text-[11px] neu-text-muted tabular-nums">
+            <span class="text-[10px] sm:text-[11px] neu-text-muted tabular-nums">
               best ${report.monthLongestStreak}d
             </span>
           </div>
@@ -196,8 +196,8 @@ export function renderReportPanel(container, state) {
     </div>
 
     <!-- Weekly Breakdown -->
-    <div class="neu-card rounded-3xl p-5">
-      <div class="flex items-center justify-between mb-3">
+    <div class="neu-card rounded-3xl p-4 sm:p-5 min-w-0">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h4 class="text-xs font-semibold uppercase tracking-wider neu-text-muted">
           Weekly Breakdown
         </h4>
@@ -224,8 +224,8 @@ export function renderReportPanel(container, state) {
     </div>
 
     <!-- Day of Week Pattern -->
-    <div class="neu-card rounded-3xl p-5 space-y-3">
-      <div class="flex items-center justify-between">
+    <div class="neu-card rounded-3xl p-4 sm:p-5 space-y-3 min-w-0">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <h4 class="text-xs font-semibold uppercase tracking-wider neu-text-muted">
           Day-of-Week Pattern
         </h4>
@@ -236,7 +236,7 @@ export function renderReportPanel(container, state) {
       <div class="space-y-2.5">
         ${weekdayRowsHtml}
       </div>
-      <div class="pt-3 neu-divider-t flex items-center justify-between text-[11px] font-medium neu-text-muted tabular-nums">
+      <div class="pt-3 neu-divider-t flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium neu-text-muted tabular-nums">
         <span>All-time recorded</span>
         <span class="neu-text-secondary">${report.allTimeYes} ${escapeHtml(yesLabel.toLowerCase())} · ${report.allTimeNo} ${escapeHtml(noLabel.toLowerCase())}</span>
       </div>

@@ -4,6 +4,22 @@ const STORAGE_KEY = 'cadence_calendars_v1';
 const ACTIVE_CALENDAR_KEY = 'cadence_active_calendar_v1';
 const THEME_KEY = 'cadence_theme_v1';
 const PROFILE_KEY = 'hisaab_profile_v1';
+const ACCENT_KEY = 'hisaab_accent_v1';
+
+export const ACCENT_THEMES = [
+  // Gradients
+  { id: 'orange', label: 'Sunset', kind: 'gradient', swatch: 'linear-gradient(145deg, #ff8e42, #f2541b)' },
+  { id: 'ocean', label: 'Ocean', kind: 'gradient', swatch: 'linear-gradient(145deg, #3b82f6, #1d4ed8)' },
+  { id: 'emerald', label: 'Forest', kind: 'gradient', swatch: 'linear-gradient(145deg, #10b981, #047857)' },
+  { id: 'crimson', label: 'Ruby', kind: 'gradient', swatch: 'linear-gradient(145deg, #f43f5e, #be123c)' },
+  { id: 'royal-gold', label: 'Gold', kind: 'gradient', swatch: 'linear-gradient(145deg, #e0ad48, #9a6b16)' },
+  { id: 'plum', label: 'Velvet', kind: 'gradient', swatch: 'linear-gradient(145deg, #9d4edd, #5a189a)' },
+  // Solids / Classic
+  { id: 'slate', label: 'Slate', kind: 'solid', swatch: '#283242' },
+  { id: 'navy', label: 'Navy', kind: 'solid', swatch: '#1e3a5f' },
+  { id: 'burgundy', label: 'Burgundy', kind: 'solid', swatch: '#7f1d1d' },
+  { id: 'teal', label: 'Teal', kind: 'solid', swatch: '#0f766e' },
+];
 
 export const CALENDAR_COLORS = [
   { id: 'zinc', label: 'Neutral', dot: 'bg-zinc-700 dark:bg-zinc-300' },
@@ -71,6 +87,18 @@ function loadTheme() {
   }
 }
 
+function loadAccent() {
+  try {
+    const saved = localStorage.getItem(ACCENT_KEY);
+    if (saved && ACCENT_THEMES.some((a) => a.id === saved)) {
+      return saved;
+    }
+  } catch {
+    // ignore
+  }
+  return 'orange';
+}
+
 function sanitizeAvatarUrl(url) {
   if (typeof url !== 'string') return '';
   if (url.startsWith('data:image/') || url.startsWith('https://')) {
@@ -103,6 +131,7 @@ const state = {
   viewMonthIndex: today.monthIndex,
   selectedDateIso: today.iso,
   theme: loadTheme(),
+  accent: loadAccent(),
   profile: loadProfile(),
   user: null,
   authReady: false,
@@ -118,6 +147,9 @@ const state = {
     iso: null,
   },
   profileModal: {
+    open: false,
+  },
+  settingsModal: {
     open: false,
   },
   confirmModal: {
@@ -396,6 +428,16 @@ export function openProfileModal() {
 
 export function closeProfileModal() {
   state.profileModal = { open: false };
+  notify();
+}
+
+export function openSettingsModal() {
+  state.settingsModal = { open: true };
+  notify();
+}
+
+export function closeSettingsModal() {
+  state.settingsModal = { open: false };
   notify();
 }
 
@@ -702,6 +744,17 @@ export async function signInWithGoogle() {
   }
 }
 
+export function setAccent(accentId) {
+  if (!ACCENT_THEMES.some((a) => a.id === accentId)) return;
+  state.accent = accentId;
+  try {
+    localStorage.setItem(ACCENT_KEY, accentId);
+  } catch {
+    // ignore
+  }
+  notify();
+}
+
 export async function signOutAccount() {
   if (!firebaseModule) return { ok: true };
   try {
@@ -731,6 +784,9 @@ if (typeof window !== 'undefined') {
       notify();
     } else if (e.key === THEME_KEY) {
       state.theme = loadTheme();
+      notify();
+    } else if (e.key === ACCENT_KEY) {
+      state.accent = loadAccent();
       notify();
     } else if (e.key === PROFILE_KEY) {
       state.profile = loadProfile();

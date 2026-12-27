@@ -4,6 +4,7 @@ import {
   closeDayModal,
   closeModal,
   closeProfileModal,
+  closeSettingsModal,
   createCalendar,
   deleteCalendar,
   exportAllData,
@@ -16,7 +17,9 @@ import {
   openDayModal,
   openModal,
   openProfileModal,
+  openSettingsModal,
   selectDate,
+  setAccent,
   setActiveCalendar,
   setDayStatus,
   signInWithGoogle,
@@ -36,6 +39,7 @@ import { renderReportPanel } from './components/ReportPanel.js';
 import { renderCalendarModal } from './components/CalendarModal.js';
 import { renderDayModal } from './components/DayModal.js';
 import { renderProfileModal, resizeAvatarFile } from './components/ProfileModal.js';
+import { renderSettingsModal } from './components/SettingsModal.js';
 import { renderConfirmModal } from './components/ConfirmModal.js';
 
 const sidebarRoot = document.getElementById('sidebar-root');
@@ -45,6 +49,7 @@ const reportRoot = document.getElementById('report-root');
 const modalRoot = document.getElementById('modal-root');
 const dayModalRoot = document.getElementById('day-modal-root');
 const profileModalRoot = document.getElementById('profile-modal-root');
+const settingsModalRoot = document.getElementById('settings-modal-root');
 const confirmModalRoot = document.getElementById('confirm-modal-root');
 const toastRoot = document.getElementById('toast-root');
 
@@ -63,14 +68,15 @@ function showToast(message) {
   }, 2400);
 }
 
-function applyTheme(theme) {
+function applyTheme(theme, accent) {
   document.documentElement.classList.toggle('dark', theme === 'dark');
+  document.documentElement.dataset.accent = accent || 'orange';
 }
 
 let prevRender = null;
 
 function render(state) {
-  applyTheme(state.theme);
+  applyTheme(state.theme, state.accent);
 
   // Full-width empty state when no tasks exist
   const hasActive = Boolean(state.activeCalendar);
@@ -86,6 +92,7 @@ function render(state) {
     prevRender.viewMonthIndex !== state.viewMonthIndex ||
     prevRender.selectedDateIso !== state.selectedDateIso ||
     prevRender.theme !== state.theme ||
+    prevRender.accent !== state.accent ||
     prevRender.profile !== state.profile ||
     prevRender.user !== state.user ||
     prevRender.syncStatus !== state.syncStatus;
@@ -112,6 +119,13 @@ function render(state) {
   ) {
     renderProfileModal(profileModalRoot, state);
   }
+  if (
+    !prevRender ||
+    prevRender.settingsModal !== state.settingsModal ||
+    prevRender.accent !== state.accent
+  ) {
+    renderSettingsModal(settingsModalRoot, state);
+  }
   if (!prevRender || prevRender.confirmModal !== state.confirmModal) {
     renderConfirmModal(confirmModalRoot, state);
   }
@@ -123,6 +137,7 @@ function render(state) {
     viewMonthIndex: state.viewMonthIndex,
     selectedDateIso: state.selectedDateIso,
     theme: state.theme,
+    accent: state.accent,
     profile: state.profile,
     user: state.user,
     syncStatus: state.syncStatus,
@@ -130,6 +145,7 @@ function render(state) {
     modal: state.modal,
     dayModal: state.dayModal,
     profileModal: state.profileModal,
+    settingsModal: state.settingsModal,
     confirmModal: state.confirmModal,
   };
 
@@ -286,6 +302,24 @@ document.addEventListener('click', (e) => {
     }
     case 'open-profile-modal': {
       openProfileModal();
+      break;
+    }
+    case 'open-settings-modal': {
+      openSettingsModal();
+      break;
+    }
+    case 'close-settings-modal': {
+      closeSettingsModal();
+      break;
+    }
+    case 'settings-modal-backdrop': {
+      if (e.target === actionEl) {
+        closeSettingsModal();
+      }
+      break;
+    }
+    case 'set-accent': {
+      setAccent(actionEl.dataset.accent);
       break;
     }
     case 'force-sync': {
@@ -452,6 +486,11 @@ document.addEventListener('keydown', (e) => {
     return;
   }
 
+  if (e.key === 'Escape' && state.settingsModal.open) {
+    closeSettingsModal();
+    return;
+  }
+
   if (e.key === 'Escape' && state.profileModal.open) {
     closeProfileModal();
     return;
@@ -473,6 +512,7 @@ document.addEventListener('keydown', (e) => {
     state.modal.open ||
     state.dayModal.open ||
     state.profileModal.open ||
+    state.settingsModal.open ||
     state.confirmModal.open ||
     tag === 'INPUT' ||
     tag === 'TEXTAREA'
