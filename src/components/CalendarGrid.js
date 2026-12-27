@@ -1,4 +1,4 @@
-import { getMonthGrid, getTodayParts, WEEKDAYS } from '../utils/date.js';
+import { formatReadableDate, getMonthGrid, getTodayParts, WEEKDAYS } from '../utils/date.js';
 import { escapeHtml } from '../utils/html.js';
 
 export function renderCalendarGrid(container, state) {
@@ -126,6 +126,53 @@ export function renderCalendarGrid(container, state) {
     })
     .join('');
 
+  const isCurrentMonth =
+    viewYear === today.year && viewMonthIndex === today.monthIndex;
+  const todayStatus = entries[today.iso] || null;
+
+  const quickTodayBarHtml = isCurrentMonth
+    ? `
+      <div class="neu-inset-xs rounded-2xl px-3 py-2 sm:px-3.5 sm:py-2.5 flex items-center justify-between gap-2.5">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider neu-text-secondary">Today</span>
+            <span class="text-[11px] neu-text-muted tabular-nums truncate">${escapeHtml(formatReadableDate(today.iso))}</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            data-action="mark-day"
+            data-iso="${today.iso}"
+            data-status="yes"
+            title="Mark today as ${escapeHtml(yesLabel)} (shortcut: Y)"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+              todayStatus === 'yes' ? 'neu-choice-yes-active' : 'neu-btn neu-text-yes'
+            }"
+          >
+            <i data-lucide="check" class="w-3.5 h-3.5 stroke-[2.75]"></i>
+            <span>${escapeHtml(yesLabel)}</span>
+            <kbd class="hidden sm:inline-block text-[9px] opacity-65 font-sans">Y</kbd>
+          </button>
+          <button
+            type="button"
+            data-action="mark-day"
+            data-iso="${today.iso}"
+            data-status="no"
+            title="Mark today as ${escapeHtml(noLabel)} (shortcut: N)"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+              todayStatus === 'no' ? 'neu-choice-no-active' : 'neu-btn neu-text-no'
+            }"
+          >
+            <i data-lucide="x" class="w-3.5 h-3.5 stroke-[2.75]"></i>
+            <span>${escapeHtml(noLabel)}</span>
+            <kbd class="hidden sm:inline-block text-[9px] opacity-65 font-sans">N</kbd>
+          </button>
+        </div>
+      </div>
+    `
+    : '';
+
   container.innerHTML = `
     <div class="neu-card rounded-3xl p-3 sm:p-5 space-y-3 sm:space-y-4">
       <!-- 7-column Individually Embossed Weekday Chips -->
@@ -137,6 +184,9 @@ export function renderCalendarGrid(container, state) {
       <div class="grid grid-cols-7 gap-1.5 sm:gap-2.5">
         ${cellsHtml}
       </div>
+
+      <!-- Quick One-Tap Today Check-In Bar -->
+      ${quickTodayBarHtml}
     </div>
   `;
 }

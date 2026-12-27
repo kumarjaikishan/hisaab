@@ -3,6 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#e0e5ec" id="theme-color-meta" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Hisaab" />
+    <link rel="manifest" href="./manifest.json" />
     <title>Hisaab by webnex — Daily Calendar &amp; Habit Tracker</title>
     <link
       rel="icon"
@@ -33,10 +38,8 @@
         if (localStorage.getItem('cadence_theme_v1') === 'dark') {
           document.documentElement.classList.add('dark');
         }
-        var savedAccent = localStorage.getItem('hisaab_accent_v1');
-        if (savedAccent) {
-          document.documentElement.dataset.accent = savedAccent;
-        }
+        var savedAccent = localStorage.getItem('hisaab_accent_v1') || 'slate';
+        document.documentElement.dataset.accent = savedAccent;
       } catch (e) {}
     </script>
     <link rel="stylesheet" href="./src/styles/app.css" />

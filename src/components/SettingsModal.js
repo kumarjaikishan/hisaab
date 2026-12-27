@@ -1,15 +1,18 @@
 import { ACCENT_THEMES } from '../state/store.js';
+import { formatMonthYear } from '../utils/date.js';
 import { escapeHtml } from '../utils/html.js';
 
 export function renderSettingsModal(container, state) {
-  const { settingsModal, accent } = state;
+  const { settingsModal, accent, activeCalendar, viewYear, viewMonthIndex } = state;
   if (!settingsModal?.open) {
     container.innerHTML = '';
     return;
   }
 
-  const activeAccent = accent || 'orange';
-  const activeLabel = ACCENT_THEMES.find((a) => a.id === activeAccent)?.label || 'Sunset';
+  const activeAccent = accent || 'slate';
+  const activeLabel = ACCENT_THEMES.find((a) => a.id === activeAccent)?.label || 'Slate';
+  const monthLabel = formatMonthYear(viewYear, viewMonthIndex);
+  const hasActive = Boolean(activeCalendar);
 
   const renderSwatch = (a) => {
     const isActive = a.id === activeAccent;
@@ -40,12 +43,12 @@ export function renderSettingsModal(container, state) {
       data-action="settings-modal-backdrop"
     >
       <div
-        class="neu-modal animate-pop-up w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[90vh] overflow-y-auto"
+        class="neu-modal animate-pop-up w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[90vh] flex flex-col"
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-modal-title"
       >
-        <div class="px-6 py-4 neu-divider-b flex items-center justify-between">
+        <div class="shrink-0 px-6 py-4 neu-divider-b flex items-center justify-between">
           <div>
             <h3 id="settings-modal-title" class="text-sm font-semibold tracking-tight neu-text-primary">
               Settings
@@ -64,7 +67,7 @@ export function renderSettingsModal(container, state) {
           </button>
         </div>
 
-        <div class="p-6 space-y-5">
+        <div class="flex-1 min-h-0 overflow-y-auto p-6 space-y-5">
           <!-- Accent Theme Picker -->
           <div class="neu-inset-sm rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
@@ -90,7 +93,7 @@ export function renderSettingsModal(container, state) {
             </div>
           </div>
 
-          <!-- Backup & Data (Import / Export JSON) -->
+          <!-- Backup & Data (Import / Export JSON / CSV) -->
           <div class="neu-inset-sm rounded-2xl p-4 space-y-3">
             <div>
               <div class="flex items-center gap-2">
@@ -98,7 +101,7 @@ export function renderSettingsModal(container, state) {
                 <span class="text-xs font-semibold neu-text-primary">Backup &amp; Data</span>
               </div>
               <p class="text-[11px] neu-text-muted mt-1 leading-relaxed">
-                Export a JSON backup of all tasks or restore from a saved file.
+                Save or restore all tasks as JSON, or export a monthly CSV sheet for billing &amp; attendance.
               </p>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
@@ -119,10 +122,46 @@ export function renderSettingsModal(container, state) {
                 Export JSON
               </button>
             </div>
+            ${
+              hasActive
+                ? `<button
+                     type="button"
+                     data-action="export-csv"
+                     class="neu-btn w-full px-3 py-2 rounded-xl text-xs font-semibold neu-text-primary inline-flex items-center justify-center gap-1.5"
+                   >
+                     <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                     Export CSV (${escapeHtml(monthLabel)})
+                   </button>`
+                : ''
+            }
           </div>
+
+          ${
+            hasActive
+              ? `<!-- Month Maintenance -->
+                 <div class="neu-inset-sm rounded-2xl p-4 flex items-center justify-between gap-3">
+                   <div class="min-w-0">
+                     <div class="text-xs font-semibold neu-text-primary truncate">
+                       Clear ${escapeHtml(monthLabel)}
+                     </div>
+                     <p class="text-[11px] neu-text-muted truncate mt-0.5">
+                       Unmark all dates for "${escapeHtml(activeCalendar.name)}"
+                     </p>
+                   </div>
+                   <button
+                     type="button"
+                     data-action="clear-month"
+                     class="neu-btn-danger shrink-0 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+                   >
+                     <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                     Clear
+                   </button>
+                 </div>`
+              : ''
+          }
         </div>
 
-        <div class="px-6 py-4 neu-divider-t flex items-center justify-end">
+        <div class="shrink-0 px-6 py-4 neu-divider-t flex items-center justify-end">
           <button
             type="button"
             data-action="close-settings-modal"

@@ -32,6 +32,7 @@ import {
 } from './state/store.js';
 import { formatMonthYear, getTodayParts } from './utils/date.js';
 import { escapeHtml } from './utils/html.js';
+import { buildMonthlyCsv } from './utils/report.js';
 import { renderSidebar } from './components/Sidebar.js';
 import { renderHeader } from './components/Header.js';
 import { renderCalendarGrid } from './components/CalendarGrid.js';
@@ -69,14 +70,32 @@ function showToast(message) {
 }
 
 function applyTheme(theme, accent) {
-  document.documentElement.classList.toggle('dark', theme === 'dark');
-  document.documentElement.dataset.accent = accent || 'orange';
+  const isDark = theme === 'dark';
+  document.documentElement.classList.toggle('dark', isDark);
+  document.documentElement.dataset.accent = accent || 'slate';
+  const meta = document.getElementById('theme-color-meta');
+  if (meta) {
+    meta.setAttribute('content', isDark ? '#262a30' : '#e0e5ec');
+  }
+}
+
+function updateScrollLock(state) {
+  const anyModalOpen = Boolean(
+    state.modal?.open ||
+    state.dayModal?.open ||
+    state.profileModal?.open ||
+    state.settingsModal?.open ||
+    state.confirmModal?.open
+  );
+  document.documentElement.classList.toggle('neu-modal-open', anyModalOpen);
+  document.body.classList.toggle('neu-modal-open', anyModalOpen);
 }
 
 let prevRender = null;
 
 function render(state) {
   applyTheme(state.theme, state.accent);
+  updateScrollLock(state);
 
   // Full-width empty state when no tasks exist
   const hasActive = Boolean(state.activeCalendar);
@@ -122,7 +141,10 @@ function render(state) {
   if (
     !prevRender ||
     prevRender.settingsModal !== state.settingsModal ||
-    prevRender.accent !== state.accent
+    prevRender.accent !== state.accent ||
+    prevRender.activeCalendarId !== state.activeCalendarId ||
+    prevRender.viewYear !== state.viewYear ||
+    prevRender.viewMonthIndex !== state.viewMonthIndex
   ) {
     renderSettingsModal(settingsModalRoot, state);
   }
@@ -218,6 +240,7 @@ document.addEventListener('click', (e) => {
     case 'clear-month': {
       const { activeCalendar, viewYear, viewMonthIndex } = getState();
       if (!activeCalendar) break;
+      closeSettingsModal();
       const label = formatMonthYear(viewYear, viewMonthIndex);
       openConfirmModal({
         title: `Clear ${label}?`,
@@ -414,6 +437,22 @@ document.addEventListener('click', (e) => {
       showToast('Exported calendars JSON');
       break;
     }
+    case 'export-csv': {
+      const { activeCalendar, viewYear, viewMonthIndex } = getState();
+      if (!activeCalendar) break;
+      const csv = buildMonthlyCsv(activeCalendar, viewYear, viewMonthIndex);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const slug = activeCalendar.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'task';
+      const monthTag = `${viewYear}-${String(viewMonthIndex + 1).padStart(2, '0')}`;
+      a.href = url;
+      a.download = `hisaab-${slug}-${monthTag}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${formatMonthYear(viewYear, viewMonthIndex)} CSV`);
+      break;
+    }
     default:
       break;
   }
@@ -537,7 +576,52 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// Mobile touch swipe left/right on calendar grid to change months
+let swipeStartX = 0;
+let swipeStartY = 0;
+if (calendarRoot) {
+  calendarRoot.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length !== 1) return;
+      swipeStartX = e.touches[0].clientX;
+      swipeStartY = e.touches[0].clientY;
+    },
+    { passive: true }
+  );
+  calendarRoot.addEventListener(
+    'touchend',
+    (e) => {
+      const st = getState();
+      if (
+        !st.activeCalendar ||
+        st.modal.open ||
+        st.dayModal.open ||
+        st.profileModal.open ||
+        st.settingsModal.open ||
+        st.confirmModal.open ||
+        e.changedTouches.length !== 1
+      ) {
+        return;
+      }
+      const dx = e.changedTouches[0].clientX - swipeStartX;
+      const dy = e.changedTouches[0].clientY - swipeStartY;
+      if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        navigateMonth(dx < 0 ? 1 : -1);
+      }
+    },
+    { passive: true }
+  );
+}
+
 // Subscribe & Initial Render
 subscribe(render);
 render(getState());
 initCloudSync();
+
+// Register lightweight offline-capable PWA service worker
+if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}

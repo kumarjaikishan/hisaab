@@ -161,12 +161,12 @@ export function renderProfileModal(container, state) {
       data-action="profile-modal-backdrop"
     >
       <div
-        class="neu-modal animate-pop-up w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92vh] overflow-y-auto"
+        class="neu-modal animate-pop-up w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[90vh] flex flex-col"
         role="dialog"
         aria-modal="true"
         aria-labelledby="profile-modal-title"
       >
-        <div class="px-6 py-4 neu-divider-b flex items-center justify-between">
+        <div class="shrink-0 px-6 py-4 neu-divider-b flex items-center justify-between">
           <div>
             <h3 id="profile-modal-title" class="text-sm font-semibold tracking-tight neu-text-primary">
               Profile &amp; Cloud Sync
@@ -185,7 +185,8 @@ export function renderProfileModal(container, state) {
           </button>
         </div>
 
-        <form id="profile-form" class="p-6 space-y-5">
+        <form id="profile-form" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+          <div class="flex-1 min-h-0 overflow-y-auto p-6 space-y-5">
           ${cloudSyncSectionHtml}
 
           <input type="hidden" name="avatarDataUrl" id="profile-avatar-data" value="${escapeHtml(avatarVal)}" />
@@ -245,8 +246,10 @@ export function renderProfileModal(container, state) {
             />
           </div>
 
+          </div>
+
           <!-- Actions -->
-          <div class="pt-4 neu-divider-t flex items-center justify-end gap-2.5">
+          <div class="shrink-0 px-6 py-4 neu-divider-t flex items-center justify-end gap-2.5">
             <button
               type="button"
               data-action="close-profile-modal"

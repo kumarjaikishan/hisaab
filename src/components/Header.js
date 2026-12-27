@@ -20,25 +20,6 @@ export function renderHeader(container, state) {
             Create a task or import a backup to begin
           </p>
         </div>
-        <div class="flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            data-action="open-settings-modal"
-            title="Colors & backup settings"
-            class="neu-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold neu-text-secondary"
-          >
-            <i data-lucide="settings" class="w-3.5 h-3.5"></i>
-            <span>Settings</span>
-          </button>
-          <button
-            type="button"
-            data-action="open-create-modal"
-            class="hidden sm:inline-flex neu-btn-primary items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold"
-          >
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-            Create Task
-          </button>
-        </div>
       </div>
     `;
     return;

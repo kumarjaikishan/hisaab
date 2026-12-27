@@ -130,3 +130,35 @@ function computeCurrentStreak(entries, todayIso) {
   }
   return streak;
 }
+
+/**
+ * Generates a spreadsheet-ready CSV for one calendar and month (useful for billing/attendance).
+ */
+export function buildMonthlyCsv(calendar, year, monthIndex) {
+  const report = computeMonthlyReport(calendar, year, monthIndex);
+  const entries = calendar?.entries || {};
+  const yesLabel = calendar?.yesLabel || 'Yes';
+  const noLabel = calendar?.noLabel || 'No';
+
+  const csvCell = (val) => {
+    const str = String(val ?? '');
+    return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+  };
+
+  const rows = [['Date', 'Day', 'Status', 'Task']];
+  for (let day = 1; day <= report.totalDays; day++) {
+    const iso = toISODate(year, monthIndex, day);
+    const dayName = WEEKDAYS[new Date(year, monthIndex, day).getDay()];
+    const raw = entries[iso] || '';
+    const statusLabel = raw === 'yes' ? yesLabel : raw === 'no' ? noLabel : 'Unmarked';
+    rows.push([iso, dayName, statusLabel, calendar?.name || '']);
+  }
+
+  rows.push([]);
+  rows.push(['Summary', 'Count', 'Notes', '']);
+  rows.push([`${yesLabel} Days`, report.yesCount, `${report.rateOfMarked}% of marked`, '']);
+  rows.push([`${noLabel} Days`, report.noCount, `${report.totalDays} days in month`, '']);
+  rows.push(['Unmarked Elapsed', report.unmarkedElapsed, `${report.elapsedDays} days elapsed`, '']);
+
+  return rows.map((r) => r.map(csvCell).join(',')).join('\r\n');
+}

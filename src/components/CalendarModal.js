@@ -37,12 +37,12 @@ export function renderCalendarModal(container, state) {
       data-action="modal-backdrop"
     >
       <div
-        class="neu-modal animate-pop-up w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92vh] overflow-y-auto"
+        class="neu-modal animate-pop-up w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[90vh] flex flex-col"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
       >
-        <div class="px-6 py-4 neu-divider-b flex items-center justify-between">
+        <div class="shrink-0 px-6 py-4 neu-divider-b flex items-center justify-between">
           <h3 id="modal-title" class="text-sm font-semibold tracking-tight neu-text-primary">
             ${isEdit ? 'Edit Task' : 'Create New Task'}
           </h3>
@@ -58,7 +58,8 @@ export function renderCalendarModal(container, state) {
           </button>
         </div>
 
-        <form id="calendar-form" data-mode="${modal.mode}" data-id="${escapeHtml(modal.calendarId || '')}" class="p-6 space-y-4">
+        <form id="calendar-form" data-mode="${modal.mode}" data-id="${escapeHtml(modal.calendarId || '')}" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+          <div class="flex-1 min-h-0 overflow-y-auto p-6 space-y-4">
           <div>
             <label for="cal-name" class="block text-xs font-semibold neu-text-secondary mb-1.5">
               Task Name
@@ -130,7 +131,9 @@ export function renderCalendarModal(container, state) {
             </div>
           </div>
 
-          <div class="pt-4 neu-divider-t flex items-center justify-between gap-2">
+          </div>
+
+          <div class="shrink-0 px-6 py-4 neu-divider-t flex items-center justify-between gap-2">
             ${
               canDelete
                 ? `<button

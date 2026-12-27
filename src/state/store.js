@@ -96,7 +96,7 @@ function loadAccent() {
   } catch {
     // ignore
   }
-  return 'orange';
+  return 'slate';
 }
 
 function sanitizeAvatarUrl(url) {
@@ -168,6 +168,7 @@ let firebaseModule = null;
 let unsubscribeRemote = null;
 let cloudSaveTimer = null;
 let isApplyingRemote = false;
+let hasMergedInitialSnapshot = false;
 
 function scheduleCloudSave() {
   if (isApplyingRemote || !state.user || !firebaseModule) return;
@@ -186,6 +187,10 @@ function scheduleCloudSave() {
         calendars: state.calendars,
         activeCalendarId: state.activeCalendarId,
         profile: state.profile,
+        settings: {
+          theme: state.theme,
+          accent: state.accent,
+        },
       });
       state.syncStatus = navigator.onLine ? 'synced' : 'offline';
       state.syncError = null;
@@ -486,6 +491,7 @@ export function toggleTheme() {
   } catch {
     // ignore
   }
+  scheduleCloudSave();
   notify();
 }
 
@@ -494,6 +500,10 @@ export function exportAllData() {
     {
       exportedAt: new Date().toISOString(),
       profile: state.profile,
+      settings: {
+        theme: state.theme,
+        accent: state.accent,
+      },
       calendars: state.calendars,
     },
     null,
@@ -519,6 +529,17 @@ export function importAllData(jsonText) {
         avatarDataUrl: sanitizeAvatarUrl(parsed.profile.avatarDataUrl),
       };
       persistProfileLocal();
+    }
+
+    if (parsed && !Array.isArray(parsed) && parsed.settings && typeof parsed.settings === 'object') {
+      if (parsed.settings.theme === 'dark' || parsed.settings.theme === 'light') {
+        state.theme = parsed.settings.theme;
+        try { localStorage.setItem(THEME_KEY, state.theme); } catch {}
+      }
+      if (parsed.settings.accent && ACCENT_THEMES.some((a) => a.id === parsed.settings.accent)) {
+        state.accent = parsed.settings.accent;
+        try { localStorage.setItem(ACCENT_KEY, state.accent); } catch {}
+      }
     }
 
     scheduleCloudSave();
@@ -571,6 +592,10 @@ export async function syncNow() {
       calendars: state.calendars,
       activeCalendarId: state.activeCalendarId,
       profile: state.profile,
+      settings: {
+        theme: state.theme,
+        accent: state.accent,
+      },
     });
     state.syncStatus = navigator.onLine ? 'synced' : 'offline';
     state.syncError = null;
@@ -618,6 +643,7 @@ export async function initCloudSync() {
     clearTimeout(cloudSaveTimer);
 
     state.authReady = true;
+    hasMergedInitialSnapshot = false;
 
     if (!firebaseUser) {
       state.user = null;
@@ -656,6 +682,7 @@ export async function initCloudSync() {
       firebaseUser.uid,
       ({ exists, data, fromCache }) => {
         if (!exists) {
+          hasMergedInitialSnapshot = true;
           // First time signing in — push any existing local data up to Firestore
           if (state.calendars.length > 0 || state.profile.name || state.profile.avatarDataUrl) {
             scheduleCloudSave();
@@ -670,14 +697,22 @@ export async function initCloudSync() {
         const remoteCalendars = sanitizeCalendars(data?.calendars);
         const hasLocalBeforeMerge = state.calendars.length > 0;
 
-        // If cloud doc is empty but this device already has local calendars, upload them
-        if (remoteCalendars.length === 0 && hasLocalBeforeMerge && !fromCache) {
+        // If cloud doc is empty on initial sign-in but local device has tasks, upload them
+        if (!hasMergedInitialSnapshot && remoteCalendars.length === 0 && hasLocalBeforeMerge && !fromCache) {
+          hasMergedInitialSnapshot = true;
           scheduleCloudSave();
           return;
         }
 
-        // Non-destructive merge so existing local tasks/marks are never overwritten on sign-in
-        const { merged, changed } = mergeCalendars(state.calendars, remoteCalendars);
+        // Only run non-destructive merge on the initial snapshot after sign-in;
+        // subsequent updates trust Firestore so deleted tasks are never resurrected.
+        const shouldMerge = !hasMergedInitialSnapshot;
+        const { merged, changed } = shouldMerge
+          ? mergeCalendars(state.calendars, remoteCalendars)
+          : { merged: remoteCalendars, changed: false };
+        if (!fromCache) {
+          hasMergedInitialSnapshot = true;
+        }
 
         isApplyingRemote = true;
         try {
@@ -699,6 +734,17 @@ export async function initCloudSync() {
                 avatarDataUrl: state.profile.avatarDataUrl || remoteAvatar,
               };
               persistProfileLocal();
+            }
+          }
+
+          if (data?.settings && typeof data.settings === 'object') {
+            if (data.settings.theme === 'dark' || data.settings.theme === 'light') {
+              state.theme = data.settings.theme;
+              try { localStorage.setItem(THEME_KEY, state.theme); } catch {}
+            }
+            if (data.settings.accent && ACCENT_THEMES.some((a) => a.id === data.settings.accent)) {
+              state.accent = data.settings.accent;
+              try { localStorage.setItem(ACCENT_KEY, state.accent); } catch {}
             }
           }
 
@@ -752,6 +798,7 @@ export function setAccent(accentId) {
   } catch {
     // ignore
   }
+  scheduleCloudSave();
   notify();
 }
 

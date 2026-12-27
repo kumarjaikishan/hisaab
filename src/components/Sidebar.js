@@ -57,8 +57,8 @@ export function renderSidebar(container, state) {
   const avatarSmallHtml = profileAvatar
     ? `<img src="${escapeHtml(profileAvatar)}" alt="${escapeHtml(profileName || 'Profile')}" class="w-full h-full object-cover" />`
     : profileInitials
-      ? `<span class="text-[11px] font-semibold neu-text-primary">${escapeHtml(profileInitials)}</span>`
-      : `<i data-lucide="user" class="w-3.5 h-3.5 neu-text-secondary"></i>`;
+      ? `<span class="text-[10px] lg:text-[11px] font-semibold neu-text-primary">${escapeHtml(profileInitials)}</span>`
+      : `<i data-lucide="user" class="w-3 h-3 lg:w-3.5 lg:h-3.5 neu-text-secondary"></i>`;
 
   const themeToggleHtml = `
     <button
@@ -68,12 +68,12 @@ export function renderSidebar(container, state) {
       aria-checked="${theme === 'dark'}"
       aria-label="Toggle dark mode"
       title="${theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}"
-      class="neu-theme-toggle w-[52px] h-7 rounded-full p-0.5 flex items-center shrink-0 cursor-pointer"
+      class="neu-theme-toggle w-[42px] h-7 p-[3px] sm:w-[52px] sm:h-8 sm:p-1 rounded-full flex items-center shrink-0 cursor-pointer"
     >
-      <span class="neu-theme-thumb w-6 h-6 rounded-full flex items-center justify-center">
+      <span class="neu-theme-thumb w-5 h-5 sm:w-[22px] sm:h-[22px] rounded-full flex items-center justify-center">
         ${theme === 'dark'
-      ? `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`
-      : `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
+      ? `<svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`
+      : `<svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
     }
       </span>
     </button>
@@ -166,56 +166,43 @@ export function renderSidebar(container, state) {
 
   container.innerHTML = `
     <!-- Top Brand Row -->
-    <div class="shrink-0 px-3.5 py-3 lg:px-5 lg:py-4 neu-divider-b-lg flex items-center justify-between gap-2">
-      <div class="flex items-center gap-3">
-        <div class="neu-brand-mark w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
-          <i data-lucide="book-open" class="w-4 h-4"></i>
+    <div class="shrink-0 px-3 py-2.5 lg:px-5 lg:py-4 neu-divider-b-lg flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 lg:gap-3">
+        <div class="neu-brand-mark w-8 h-8 lg:w-9 lg:h-9 rounded-lg lg:rounded-xl flex items-center justify-center shrink-0">
+          <i data-lucide="book-open" class="w-3.5 h-3.5 lg:w-4 lg:h-4"></i>
         </div>
         <div>
-          <h1 class="text-sm font-semibold tracking-tight neu-text-primary leading-none">
+          <h1 class="text-[13px] lg:text-sm font-semibold tracking-tight neu-text-primary leading-none">
             Hisaab
           </h1>
-          <p class="text-[11px] neu-text-muted mt-1 leading-none">
+          <p class="text-[10px] lg:text-[11px] neu-text-muted mt-0.5 lg:mt-1 leading-none">
             by webnex
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        ${calendars.length > 0
-      ? `<button
-                 type="button"
-                 data-action="open-create-modal"
-                 class="lg:hidden neu-btn-primary inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium"
-               >
-                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                   <path d="M12 5v14M5 12h14" />
-                 </svg>
-                 New
-               </button>`
-      : ''
-    }
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          data-action="open-profile-modal"
+          title="${escapeHtml(profileName ? `${profileName} — ${syncSubLabel}` : 'Set up profile & cloud sync')}"
+          aria-label="Profile and cloud sync"
+          class="lg:hidden relative neu-avatar-frame w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+        >
+          <span class="neu-avatar-inner w-full h-full rounded-[6px] overflow-hidden flex items-center justify-center">
+            ${avatarSmallHtml}
+          </span>
+          <span class="neu-sync-dot ${syncDotClass} absolute -bottom-0.5 -right-0.5"></span>
+        </button>
 
         <button
           type="button"
           data-action="open-settings-modal"
           aria-label="Settings"
           title="Settings — Colors & Backup"
-          class="lg:hidden neu-btn w-8 h-8 rounded-xl flex items-center justify-center neu-text-secondary shrink-0"
+          class="lg:hidden neu-btn w-7 h-7 rounded-lg flex items-center justify-center neu-text-secondary shrink-0"
         >
-          <i data-lucide="settings" class="w-4 h-4"></i>
-        </button>
-
-        <button
-          type="button"
-          data-action="open-profile-modal"
-          title="${escapeHtml(profileName ? `${profileName} — ${syncSubLabel}` : 'Set up profile & cloud sync')}"
-          class="lg:hidden relative neu-avatar-frame w-8 h-8 rounded-xl flex items-center justify-center"
-        >
-          <span class="neu-avatar-inner w-full h-full rounded-[10px] overflow-hidden flex items-center justify-center">
-            ${avatarSmallHtml}
-          </span>
-          <span class="neu-sync-dot ${syncDotClass} absolute -bottom-0.5 -right-0.5"></span>
+          <i data-lucide="settings" class="w-3.5 h-3.5"></i>
         </button>
 
         ${themeToggleHtml}
@@ -224,8 +211,21 @@ export function renderSidebar(container, state) {
 
     <!-- Mobile Horizontal Calendar Switcher (hidden when empty) -->
     ${calendars.length > 0
-      ? `<div class="lg:hidden flex items-center gap-2.5 overflow-x-auto no-scrollbar px-3.5 pt-2 pb-3.5">
-             ${mobilePillsHtml}
+      ? `<div class="lg:hidden flex items-center gap-2 px-3 pt-1 pb-3">
+             <button
+               type="button"
+               data-action="open-create-modal"
+               aria-label="Create new task"
+               class="neu-btn-primary shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold"
+             >
+               <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                 <path d="M12 5v14M5 12h14" />
+               </svg>
+               <span>New</span>
+             </button>
+             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 pr-1 min-w-0 flex-1">
+               ${mobilePillsHtml}
+             </div>
            </div>`
       : ''
     }
@@ -236,13 +236,17 @@ export function renderSidebar(container, state) {
         <span class="text-[11px] font-semibold uppercase tracking-wider neu-text-muted">
           Tasks (${calendars.length})
         </span>
-        <button
-          type="button"
-          data-action="open-create-modal"
-          class="neu-btn inline-flex items-center gap-1 text-[11px] font-semibold neu-text-primary px-2.5 py-1 rounded-lg"
-        >
-          <span>+ New</span>
-        </button>
+        ${calendars.length > 0
+      ? `<button
+                 type="button"
+                 data-action="open-create-modal"
+                 class="neu-btn-primary inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg"
+               >
+                 <i data-lucide="plus" class="w-3 h-3"></i>
+                 <span>New</span>
+               </button>`
+      : ''
+    }
       </div>
 
       <div class="flex-1 min-h-0 overflow-y-auto px-2 py-2 space-y-2.5">
@@ -255,20 +259,9 @@ export function renderSidebar(container, state) {
       </div>
     </div>
 
-    <!-- Desktop Bottom CTA & Local Profile (Pinned at bottom) -->
-    <div class="hidden lg:block shrink-0 p-4 neu-divider-t space-y-3">
-      <button
-        type="button"
-        data-action="open-create-modal"
-        class="neu-btn-primary w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold tracking-tight"
-      >
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-        Create New Task
-      </button>
-
-      <div class="flex items-center gap-2">
+    <!-- Desktop Bottom Profile & Settings (Pinned cleanly at bottom) -->
+    <div class="hidden lg:block shrink-0 p-3.5 neu-divider-t">
+      <div class="flex items-stretch gap-2">
         <button
           type="button"
           data-action="open-profile-modal"
@@ -298,7 +291,7 @@ export function renderSidebar(container, state) {
           data-action="open-settings-modal"
           aria-label="Settings"
           title="Settings — Colors & Backup"
-          class="neu-btn w-11 h-[52px] rounded-xl flex items-center justify-center neu-text-secondary shrink-0"
+          class="neu-btn w-11 rounded-xl flex items-center justify-center neu-text-secondary shrink-0"
         >
           <i data-lucide="settings" class="w-4 h-4"></i>
         </button>

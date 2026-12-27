@@ -88,17 +88,17 @@
     0 6px 16px rgba(163, 177, 198, 0.36),
     inset 0 -1px 0 rgba(255, 255, 255, 0.5);
 
-  /* Primary molded accent (Webnex orange gradient) */
-  --neu-accent-bg: linear-gradient(145deg, #ff8e42, #f2541b);
-  --neu-accent-bg-hover: linear-gradient(145deg, #ff9d5c, #fa6328);
-  --neu-accent-fg: #ffffff;
+  /* Primary molded accent (classic Slate default) */
+  --neu-accent-bg: linear-gradient(145deg, #323c4e, #1b222e);
+  --neu-accent-bg-hover: linear-gradient(145deg, #3c485d, #222b3a);
+  --neu-accent-fg: #f5f7fb;
   --neu-accent-shadow:
-    4px 4px 12px rgba(234, 88, 12, 0.34),
-    -3px -3px 8px rgba(255, 255, 255, 0.85),
-    inset 1px 1px 1px rgba(255, 255, 255, 0.38);
+    4px 4px 10px rgba(114, 128, 150, 0.55),
+    -3px -3px 8px rgba(255, 255, 255, 0.8),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.18);
   --neu-accent-shadow-pressed:
-    inset 3px 3px 6px rgba(154, 42, 6, 0.55),
-    inset -2px -2px 5px rgba(255, 190, 140, 0.32);
+    inset 3px 3px 6px rgba(8, 12, 18, 0.65),
+    inset -2px -2px 5px rgba(90, 106, 130, 0.3);
 
   /* Semantic Emerald (Yes) */
   --neu-yes-text: #047857;
@@ -134,8 +134,8 @@
   --neu-amber-text: #b45309;
 
   /* Today & Focus */
-  --neu-today-ring: #f2541b;
-  --neu-focus-ring: #f97316;
+  --neu-today-ring: #283242;
+  --neu-focus-ring: #334155;
   --neu-backdrop: rgba(31, 39, 53, 0.36);
   --neu-empty-dot: rgba(128, 143, 165, 0.42);
   --neu-empty-dot-hover: rgba(88, 102, 124, 0.7);
@@ -221,18 +221,17 @@ html.dark {
     0 6px 18px rgba(10, 12, 16, 0.46),
     inset 0 -1px 0 rgba(255, 255, 255, 0.045);
 
-  /* Primary molded accent (Webnex orange gradient) */
-  --neu-accent-bg: linear-gradient(145deg, #ff8c3e, #ea4c14);
-  --neu-accent-bg-hover: linear-gradient(145deg, #ff9e5a, #f95e25);
-  --neu-accent-fg: #ffffff;
+  /* Primary molded accent (cool brushed silver in dark mode) */
+  --neu-accent-bg: linear-gradient(145deg, #f0f4f9, #cbd4e1);
+  --neu-accent-bg-hover: linear-gradient(145deg, #ffffff, #d7e0ec);
+  --neu-accent-fg: #181e28;
   --neu-accent-shadow:
-    4px 4px 14px rgba(10, 12, 16, 0.7),
-    0 4px 14px rgba(242, 84, 27, 0.28),
-    -2px -2px 7px rgba(72, 80, 94, 0.34),
-    inset 1px 1px 1px rgba(255, 255, 255, 0.35);
+    4px 4px 10px rgba(10, 12, 16, 0.65),
+    -3px -3px 8px rgba(72, 80, 94, 0.42),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.65);
   --neu-accent-shadow-pressed:
-    inset 3px 3px 6px rgba(138, 34, 4, 0.62),
-    inset -2px -2px 5px rgba(255, 178, 120, 0.28);
+    inset 3px 3px 6px rgba(120, 134, 155, 0.55),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.8);
 
   /* Semantic Emerald (Yes) */
   --neu-yes-text: #4ade9a;
@@ -268,8 +267,8 @@ html.dark {
   --neu-amber-text: #fbbf24;
 
   /* Today & Focus */
-  --neu-today-ring: #ff7a2f;
-  --neu-focus-ring: #ff8a3d;
+  --neu-today-ring: #dce4f0;
+  --neu-focus-ring: #cbd5e1;
   --neu-backdrop: rgba(10, 12, 16, 0.64);
   --neu-empty-dot: rgba(148, 163, 184, 0.26);
   --neu-empty-dot-hover: rgba(186, 198, 214, 0.55);
@@ -283,6 +282,38 @@ html.dark {
 /* ==========================================================================
    ACCENT COLOR THEMES (LIGHT & DARK)
    ========================================================================== */
+
+/* Sunset (Webnex orange gradient) */
+html[data-accent="orange"] {
+  --neu-accent-bg: linear-gradient(145deg, #ff8e42, #f2541b);
+  --neu-accent-bg-hover: linear-gradient(145deg, #ff9d5c, #fa6328);
+  --neu-accent-fg: #ffffff;
+  --neu-accent-shadow:
+    4px 4px 12px rgba(234, 88, 12, 0.34),
+    -3px -3px 8px rgba(255, 255, 255, 0.85),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.38);
+  --neu-accent-shadow-pressed:
+    inset 3px 3px 6px rgba(154, 42, 6, 0.55),
+    inset -2px -2px 5px rgba(255, 190, 140, 0.32);
+  --neu-today-ring: #f2541b;
+  --neu-focus-ring: #f97316;
+}
+
+html.dark[data-accent="orange"] {
+  --neu-accent-bg: linear-gradient(145deg, #ff8c3e, #ea4c14);
+  --neu-accent-bg-hover: linear-gradient(145deg, #ff9e5a, #f95e25);
+  --neu-accent-fg: #ffffff;
+  --neu-accent-shadow:
+    4px 4px 14px rgba(10, 12, 16, 0.7),
+    0 4px 14px rgba(242, 84, 27, 0.28),
+    -2px -2px 7px rgba(72, 80, 94, 0.34),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.35);
+  --neu-accent-shadow-pressed:
+    inset 3px 3px 6px rgba(138, 34, 4, 0.62),
+    inset -2px -2px 5px rgba(255, 178, 120, 0.28);
+  --neu-today-ring: #ff7a2f;
+  --neu-focus-ring: #ff8a3d;
+}
 
 /* Classic Slate (original default) */
 html[data-accent="slate"] {
@@ -633,6 +664,7 @@ body.neu-body {
     inset 1px 1px 1px rgba(255, 255, 255, 0.8),
     inset -1px -1px 2px rgba(154, 170, 193, 0.3);
   border: 1px solid var(--neu-border-rim);
+  overscroll-behavior: contain;
 }
 
 html.dark .neu-modal {
@@ -647,6 +679,14 @@ html.dark .neu-modal {
   background-color: var(--neu-backdrop);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
+  overscroll-behavior: contain;
+}
+
+/* Lock page scroll cleanly whenever any modal is open */
+html.neu-modal-open,
+body.neu-modal-open {
+  overflow: hidden !important;
+  overscroll-behavior: none;
 }
 
 /* Debossed / Pressed wells */
@@ -1126,7 +1166,13 @@ html.dark .neu-modal {
 }
 
 html.dark .neu-theme-thumb {
-  transform: translateX(22px);
+  transform: translateX(14px);
+}
+
+@media (min-width: 640px) {
+  html.dark .neu-theme-thumb {
+    transform: translateX(20px);
+  }
 }
 
 /* ==========================================================================

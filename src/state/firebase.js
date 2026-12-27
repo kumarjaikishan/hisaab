@@ -94,7 +94,7 @@ export function subscribeUserData(uid, onData, onError) {
 /**
  * Saves the user's Hisaab state to users/{uid} in Firestore.
  */
-export async function saveUserData(uid, { calendars, activeCalendarId, profile }) {
+export async function saveUserData(uid, { calendars, activeCalendarId, profile, settings }) {
   const ref = getUserDocRef(uid);
   await setDoc(
     ref,
@@ -104,6 +104,10 @@ export async function saveUserData(uid, { calendars, activeCalendarId, profile }
       profile: {
         name: profile?.name || '',
         avatarDataUrl: profile?.avatarDataUrl || '',
+      },
+      settings: {
+        theme: settings?.theme === 'dark' ? 'dark' : 'light',
+        accent: typeof settings?.accent === 'string' ? settings.accent : 'slate',
       },
       updatedAt: serverTimestamp(),
       clientUpdatedAt: Date.now(),
