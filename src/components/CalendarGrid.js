@@ -60,7 +60,7 @@ export function renderCalendarGrid(container, state) {
   const cellsHtml = cells
     .map((cell) => {
       if (!cell.isCurrentMonth) {
-        return `<div aria-hidden="true" class="neu-cell-empty min-h-[56px] sm:min-h-[90px] rounded-xl sm:rounded-2xl"></div>`;
+        return `<div aria-hidden="true" class="neu-cell-empty min-h-[54px] sm:min-h-[90px] rounded-[10px] sm:rounded-2xl"></div>`;
       }
 
       const status = entries[cell.iso] || null;
@@ -83,15 +83,15 @@ export function renderCalendarGrid(container, state) {
       // Embossed 3D icon badge for Yes / No, subtle debossed icon slot for unmarked
       const cellStatusIconHtml =
         status === 'yes'
-          ? `<span title="${escapeHtml(yesLabel)}" class="neu-badge-solid-yes inline-flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-xl">
-               <i data-lucide="check" class="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.75]"></i>
+          ? `<span title="${escapeHtml(yesLabel)}" class="neu-badge-solid-yes inline-flex items-center justify-center w-5 h-5 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl">
+               <i data-lucide="check" class="w-3 h-3 sm:w-5 sm:h-5 stroke-[2.75]"></i>
              </span>`
           : status === 'no'
-            ? `<span title="${escapeHtml(noLabel)}" class="neu-badge-solid-no inline-flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-xl">
-                 <i data-lucide="x" class="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.75]"></i>
+            ? `<span title="${escapeHtml(noLabel)}" class="neu-badge-solid-no inline-flex items-center justify-center w-5 h-5 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl">
+                 <i data-lucide="x" class="w-3 h-3 sm:w-5 sm:h-5 stroke-[2.75]"></i>
                </span>`
-            : `<span title="Not marked" class="neu-cell-placeholder-icon inline-flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-xl">
-                 <i data-lucide="circle-dashed" class="w-4 h-4"></i>
+            : `<span title="Not marked" class="neu-cell-placeholder-icon inline-flex items-center justify-center w-5 h-5 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl">
+                 <i data-lucide="circle-dashed" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
                </span>`;
 
       return `
@@ -101,7 +101,7 @@ export function renderCalendarGrid(container, state) {
           role="button"
           tabindex="0"
           aria-label="${cell.iso}${cell.isToday ? ' (Today)' : ''}: ${status || 'Unmarked'}"
-          class="calendar-cell group relative min-h-[56px] sm:min-h-[90px] p-1.5 sm:p-2.5 rounded-xl sm:rounded-2xl flex flex-col justify-between cursor-pointer select-none ${cellStateClass} ${todayClass} ${selectedClass}"
+          class="calendar-cell group relative min-h-[54px] sm:min-h-[90px] p-1 sm:p-2.5 rounded-[10px] sm:rounded-2xl flex flex-col justify-between cursor-pointer select-none ${cellStateClass} ${todayClass} ${selectedClass}"
         >
           <!-- Top Row: Day number + Today label -->
           <div class="flex items-center justify-between gap-0.5">
@@ -136,7 +136,8 @@ export function renderCalendarGrid(container, state) {
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="text-[11px] font-semibold uppercase tracking-wider neu-text-secondary">Today</span>
-            <span class="text-[11px] neu-text-muted tabular-nums truncate">${escapeHtml(formatReadableDate(today.iso))}</span>
+            <span class="sm:hidden text-[11px] neu-text-muted tabular-nums whitespace-nowrap">${escapeHtml(new Date(today.year, today.monthIndex, today.day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}</span>
+            <span class="hidden sm:inline text-[11px] neu-text-muted tabular-nums truncate">${escapeHtml(formatReadableDate(today.iso))}</span>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -174,14 +175,14 @@ export function renderCalendarGrid(container, state) {
     : '';
 
   container.innerHTML = `
-    <div class="neu-card rounded-3xl p-3 sm:p-5 space-y-3 sm:space-y-4">
+    <div class="neu-card rounded-2xl sm:rounded-3xl p-2 sm:p-5 space-y-2.5 sm:space-y-4">
       <!-- 7-column Individually Embossed Weekday Chips -->
-      <div class="grid grid-cols-7 gap-1.5 sm:gap-2.5">
+      <div class="grid grid-cols-7 gap-1 sm:gap-2.5">
         ${weekdayHeadersHtml}
       </div>
 
       <!-- Full Month Tactile Keypad Grid -->
-      <div class="grid grid-cols-7 gap-1.5 sm:gap-2.5">
+      <div class="grid grid-cols-7 gap-1 sm:gap-2.5">
         ${cellsHtml}
       </div>
 
